@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!--
+    Drives the quality-scaling of our code-based healing factors (wound + infection).
+    Because it carries a StatPart_Quality, a Legendary bed reads ~2.0 here even with no other mods,
+    and "Quality Factors" auto-discovers it (it scans every StatDef that has a StatPart_Quality),
+    so users of that mod can crank Legendary even higher. Graceful degrade when QF is absent.
+  -->
+  <StatDef>
+    <defName>HBG2_HealRateFactor</defName>
+    <label>healing rate factor</label>
+    <description>How strongly this bed multiplies Hospital Beds Gen 2's wound and infection healing, based on its build quality.</description>
+    <category>Building</category>
+    <defaultBaseValue>1</defaultBaseValue>
+    <minValue>0.1</minValue>
+    <toStringStyle>PercentZero</toStringStyle>
+    <hideAtValue>1</hideAtValue>
+    <parts>
+      <li Class="StatPart_Quality">
+        <factorAwful>0.7</factorAwful>
+        <factorPoor>0.85</factorPoor>
+        <factorNormal>1</factorNormal>
+        <factorGood>1.15</factorGood>
+        <factorExcellent>1.35</factorExcellent>
+        <factorMasterwork>1.6</factorMasterwork>
+        <factorLegendary>2.0</factorLegendary>
+      </li>
+    </parts>
+  </StatDef>
+
+</Defs>

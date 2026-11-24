@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- The ultimate cheat bed. Hidden from the build menu unless enabled in the mod settings
+       (DefMutator toggles its designationCategory). Buildable from a single resource and heals
+       absolutely everything: wounds, infections, diseases, permanent injuries, scars, lost limbs. -->
+  <ThingDef ParentName="HBG2_HumanBedBase">
+    <defName>HBG2_CheatBed</defName>
+    <label>Archotech miracle bed</label>
+    <description>An archotech-blessed slab that simply refuses to let anyone stay hurt. Wounds vanish, infections evaporate, diseases surrender, scars fade, organs regrow and lost limbs come back. Buildable from a single scrap because reality stopped applying to it. Pure, glorious cheating.</description>
+    <graphicData>
+      <texPath>Things/HBG2/Beds/HBG2_CheatBed</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>100000</MaxHitPoints>
+      <WorkToBuild>200</WorkToBuild>
+      <Mass>10</Mass>
+      <Flammability>0</Flammability>
+      <Beauty>120</Beauty>
+      <BedRestEffectiveness>2.5</BedRestEffectiveness>
+      <Comfort>1.0</Comfort>
+      <ImmunityGainSpeedFactor>50</ImmunityGainSpeedFactor>
+      <MedicalTendQualityOffset>5</MedicalTendQualityOffset>
+      <SurgerySuccessChanceFactor>10</SurgerySuccessChanceFactor>
+    </statBases>
+    <size>(1,2)</size>
+    <stuffCategories>
+      <li>Metallic</li>
+      <li>Woody</li>
+      <li>Stony</li>
+    </stuffCategories>
+    <costStuffCount>1</costStuffCount>
+    <building>
+      <bed_healPerDay>1000</bed_healPerDay>
+    </building>
+    <constructionSkillPrerequisite>0</constructionSkillPrerequisite>
+    <techLevel>Archotech</techLevel>
+    <designationCategory>Furniture</designationCategory>
+    <!-- CompProperties_AffectedByFacilities is inherited from HBG2_HumanBedBase; only add the glow here. -->
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>6</glowRadius>
+        <glowColor>(255,225,90,0)</glowColor>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="HospitalBedsGen2.HBG2BedExtension">
+        <tier>99</tier>
+        <form>Cheat</form>
+        <isCheatBed>true</isCheatBed>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Double variant of the cheat bed. Two-person, defaults to NON-medical and is whitelisted into every
+       noble bedroom requirement (Patches\RoyalBedRecognition.xml), so it automatically counts as a royal
+       bed for any title under vanilla Royalty AND VFE Empire. Same all-healing cheat behaviour. Hidden from
+       the build menu unless cheats are enabled (DefMutator toggles its designationCategory alongside the single). -->
+  <ThingDef ParentName="HBG2_HumanBedBase">
+    <defName>HBG2_CheatBedDouble</defName>
+    <label>Archotech miracle double bed</label>
+    <description>The two-person archotech slab. Everything the single miracle bed does — wounds vanish, infections evaporate, diseases surrender, scars fade, organs regrow, lost limbs come back, clinical death is politely declined — now for two patients at once, in royal grandeur. It counts as a royal bed fit for any noble, and refuses to let either occupant stay hurt. Buildable from a single scrap because reality stopped applying to it.</description>
+    <graphicData>
+      <texPath>Things/HBG2/Beds/HBG2_CheatBedDouble</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <drawSize>(2.05,2.05)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>100000</MaxHitPoints>
+      <WorkToBuild>300</WorkToBuild>
+      <Mass>15</Mass>
+      <Flammability>0</Flammability>
+      <Beauty>200</Beauty>
+      <BedRestEffectiveness>2.5</BedRestEffectiveness>
+      <Comfort>1.0</Comfort>
+      <ImmunityGainSpeedFactor>50</ImmunityGainSpeedFactor>
+      <MedicalTendQualityOffset>5</MedicalTendQualityOffset>
+      <SurgerySuccessChanceFactor>10</SurgerySuccessChanceFactor>
+    </statBases>
+    <size>(2,2)</size>
+    <stuffCategories>
+      <li>Metallic</li>
+      <li>Woody</li>
+      <li>Stony</li>
+    </stuffCategories>
+    <costStuffCount>1</costStuffCount>
+    <building>
+      <bed_healPerDay>1000</bed_healPerDay>
+      <bed_defaultMedical>false</bed_defaultMedical>
+    </building>
+    <constructionSkillPrerequisite>0</constructionSkillPrerequisite>
+    <techLevel>Archotech</techLevel>
+    <designationCategory>Furniture</designationCategory>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>6</glowRadius>
+        <glowColor>(255,225,90,0)</glowColor>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="HospitalBedsGen2.HBG2BedExtension">
+        <tier>99</tier>
+        <form>Royal</form>
+        <isCheatBed>true</isCheatBed>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>
