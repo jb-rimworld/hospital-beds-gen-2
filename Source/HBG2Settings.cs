@@ -156,7 +156,7 @@ namespace HospitalBedsGen2
         static void RegisterTier(KitRegistry r, string section, int i, string group, float woundMax, float immunityMax, float surgeryMax, float tendMax,
             float woundHard, float immunityHard, float surgeryHard, float tendHard)
         {
-            string tier = TierNames[i].ToLowerInvariant();
+            string tier = i == 3 ? "miracle" : TierNames[i].ToLowerInvariant();
             r.Float(section, WoundKey(i), DWound[i], 1f, woundMax, "Wound healing (" + tier + ")",
                 "How many times faster injuries heal in a " + tier + " bed, before the bed quality factor.")
                 .InGroup(group).HardLimits(1f, woundHard).WithStep(0.1f).Legacy("wound" + i);

@@ -80,9 +80,11 @@ namespace HospitalBedsGen2
         private static byte ClassifyRecovery(HediffDef def)
         {
             for (int i = 0; i < HardDenyNames.Length; i++) if (def.defName == HardDenyNames[i]) return HardDenied;
-            if (!def.isBad) return HardDenied; // highs, buffs, anything that is not a condition: let it run its course
+            // overdose, poisoning, starvation, addiction, tolerance: only with the setting (tolerance is not "bad" in the defs,
+            // so this test comes before the isBad rule, or the setting could never reach it)
             for (int i = 0; i < SoftDenyNames.Length; i++) if (def.defName == SoftDenyNames[i]) return SoftDenied;
-            if (def.IsAddiction || def.HasComp(typeof(HediffComp_DrugEffectFactor))) return SoftDenied; // addiction, tolerance
+            if (def.IsAddiction || def.HasComp(typeof(HediffComp_DrugEffectFactor))) return SoftDenied;
+            if (!def.isBad) return HardDenied; // highs, buffs, anything that is not a condition: let it run its course
             return AlwaysAllowed;
         }
 

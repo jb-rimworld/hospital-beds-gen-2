@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German for the settings registrations (Source/tools/german_settings.py). -->
+<LanguageData>
+  <HBG2.Section.healing>Heilung</HBG2.Section.healing>
+  <HBG2.Section.healing.Desc>Gen-2-Betten heilen Wunden, Infektionen und Krankheiten schneller und können alte Narben heilen. Aus: Gen-2-Betten heilen wie ein normales Krankenbett.</HBG2.Section.healing.Desc>
+  <HBG2.Section.beds>Betten</HBG2.Section.beds>
+  <HBG2.Section.beds.Desc>Die Betten im Baumenü, wie neue Betten starten, Farben, die Anzeige im Infofeld und der Brief zum ersten Bett. Aus: Es lassen sich keine neuen Gen-2-Betten platzieren; gebaute heilen weiter.</HBG2.Section.beds.Desc>
+  <HBG2.Section.cheats>Cheats</HBG2.Section.cheats>
+  <HBG2.Section.cheats.Desc>Billigeres oder leichteres Bauen und das Archotech-Wunderbett. Aus: Die Cheats enden; schon gebaute Wunderbetten wirken weiter, außer abgeschaltete Bereiche hören ganz auf.</HBG2.Section.cheats.Desc>
+  <HBG2.Section.cheats.Requires>Ausgeblendet. Unter Allgemein „Cheat-Optionen zeigen“ ankreuzen.</HBG2.Section.cheats.Requires>
+  <HBG2.SettingCat.Options>Optionen</HBG2.SettingCat.Options>
+  <HBG2.Setting.hbg2.showCheats>Cheat-Optionen zeigen</HBG2.Setting.hbg2.showCheats>
+  <HBG2.Setting.hbg2.showCheats.Desc>Zeigt den Bereich Cheats mit billigerem Bauen, Bauskill 1 und dem Archotech-Wunderbett.</HBG2.Setting.hbg2.showCheats.Desc>
+  <HBG2.Setting.hbg2.offStopsWorking>Abgeschaltete Bereiche hören ganz auf</HBG2.Setting.hbg2.offStopsWorking>
+  <HBG2.Setting.hbg2.offStopsWorking.Desc>Aus: Ein abgeschalteter Bereich fügt nichts Neues hinzu, gebaute Betten behalten aber Farben, Anzeige und Wunderkräfte. An: Auch das endet.</HBG2.Setting.hbg2.offStopsWorking.Desc>
+  <HBG2.SettingCat.Herbalbedstier1>Kräuterbetten (Stufe 1)</HBG2.SettingCat.Herbalbedstier1>
+  <HBG2.Setting.hbg2.woundHerbal>Wundheilung (Kräuter)</HBG2.Setting.hbg2.woundHerbal>
+  <HBG2.Setting.hbg2.woundHerbal.Desc>Wie viel schneller Verletzungen in einem Kräuterbett heilen, vor dem Qualitätsfaktor des Betts.</HBG2.Setting.hbg2.woundHerbal.Desc>
+  <HBG2.Setting.hbg2.infectionHerbal>Infektionsheilung (Kräuter)</HBG2.Setting.hbg2.infectionHerbal>
+  <HBG2.Setting.hbg2.infectionHerbal.Desc>Wie viel schneller Wundinfektionen in einem Kräuterbett abklingen, vor dem Qualitätsfaktor des Betts.</HBG2.Setting.hbg2.infectionHerbal.Desc>
+  <HBG2.Setting.hbg2.immunityHerbal>Krankheitsimmunität (Kräuter)</HBG2.Setting.hbg2.immunityHerbal>
+  <HBG2.Setting.hbg2.immunityHerbal.Desc>Faktor für die Immunitätsgewinnrate in einem Kräuterbett gegen Krankheiten wie Pest, Grippe oder Malaria.</HBG2.Setting.hbg2.immunityHerbal.Desc>
+  <HBG2.Setting.hbg2.surgeryHerbal>Operationserfolg (Kräuter)</HBG2.Setting.hbg2.surgeryHerbal>
+  <HBG2.Setting.hbg2.surgeryHerbal.Desc>Faktor für die Erfolgschance von Operationen in einem Kräuterbett; das Spiel begrenzt die Endchance weiterhin.</HBG2.Setting.hbg2.surgeryHerbal.Desc>
+  <HBG2.Setting.hbg2.tendHerbal>Behandlungsbonus (Kräuter)</HBG2.Setting.hbg2.tendHerbal>
+  <HBG2.Setting.hbg2.tendHerbal.Desc>Wird zur Behandlungsqualität jeder Behandlung in einem Kräuterbett addiert.</HBG2.Setting.hbg2.tendHerbal.Desc>
+  <HBG2.SettingCat.Roboticbedstier2>Robotikbetten (Stufe 2)</HBG2.SettingCat.Roboticbedstier2>
+  <HBG2.Setting.hbg2.woundRobotic>Wundheilung (Robotik)</HBG2.Setting.hbg2.woundRobotic>
+  <HBG2.Setting.hbg2.woundRobotic.Desc>Wie viel schneller Verletzungen in einem Robotikbett heilen, vor dem Qualitätsfaktor des Betts.</HBG2.Setting.hbg2.woundRobotic.Desc>
+  <HBG2.Setting.hbg2.infectionRobotic>Infektionsheilung (Robotik)</HBG2.Setting.hbg2.infectionRobotic>
+  <HBG2.Setting.hbg2.infectionRobotic.Desc>Wie viel schneller Wundinfektionen in einem Robotikbett abklingen, vor dem Qualitätsfaktor des Betts.</HBG2.Setting.hbg2.infectionRobotic.Desc>
+  <HBG2.Setting.hbg2.immunityRobotic>Krankheitsimmunität (Robotik)</HBG2.Setting.hbg2.immunityRobotic>
+  <HBG2.Setting.hbg2.immunityRobotic.Desc>Faktor für die Immunitätsgewinnrate in einem Robotikbett gegen Krankheiten wie Pest, Grippe oder Malaria.</HBG2.Setting.hbg2.immunityRobotic.Desc>
+  <HBG2.Setting.hbg2.surgeryRobotic>Operationserfolg (Robotik)</HBG2.Setting.hbg2.surgeryRobotic>
+  <HBG2.Setting.hbg2.surgeryRobotic.Desc>Faktor für die Erfolgschance von Operationen in einem Robotikbett; das Spiel begrenzt die Endchance weiterhin.</HBG2.Setting.hbg2.surgeryRobotic.Desc>
+  <HBG2.Setting.hbg2.tendRobotic>Behandlungsbonus (Robotik)</HBG2.Setting.hbg2.tendRobotic>
+  <HBG2.Setting.hbg2.tendRobotic.Desc>Wird zur Behandlungsqualität jeder Behandlung in einem Robotikbett addiert.</HBG2.Setting.hbg2.tendRobotic.Desc>
+  <HBG2.SettingCat.Cyberneticbedstier3>Kybernetikbetten (Stufe 3)</HBG2.SettingCat.Cyberneticbedstier3>
+  <HBG2.Setting.hbg2.woundCybernetic>Wundheilung (Kybernetik)</HBG2.Setting.hbg2.woundCybernetic>
+  <HBG2.Setting.hbg2.woundCybernetic.Desc>Wie viel schneller Verletzungen in einem Kybernetikbett heilen, vor dem Qualitätsfaktor des Betts.</HBG2.Setting.hbg2.woundCybernetic.Desc>
+  <HBG2.Setting.hbg2.infectionCybernetic>Infektionsheilung (Kybernetik)</HBG2.Setting.hbg2.infectionCybernetic>
+  <HBG2.Setting.hbg2.infectionCybernetic.Desc>Wie viel schneller Wundinfektionen in einem Kybernetikbett abklingen, vor dem Qualitätsfaktor des Betts.</HBG2.Setting.hbg2.infectionCybernetic.Desc>
+  <HBG2.Setting.hbg2.immunityCybernetic>Krankheitsimmunität (Kybernetik)</HBG2.Setting.hbg2.immunityCybernetic>
+  <HBG2.Setting.hbg2.immunityCybernetic.Desc>Faktor für die Immunitätsgewinnrate in einem Kybernetikbett gegen Krankheiten wie Pest, Grippe oder Malaria.</HBG2.Setting.hbg2.immunityCybernetic.Desc>
+  <HBG2.Setting.hbg2.surgeryCybernetic>Operationserfolg (Kybernetik)</HBG2.Setting.hbg2.surgeryCybernetic>
+  <HBG2.Setting.hbg2.surgeryCybernetic.Desc>Faktor für die Erfolgschance von Operationen in einem Kybernetikbett; das Spiel begrenzt die Endchance weiterhin.</HBG2.Setting.hbg2.surgeryCybernetic.Desc>
+  <HBG2.Setting.hbg2.tendCybernetic>Behandlungsbonus (Kybernetik)</HBG2.Setting.hbg2.tendCybernetic>
+  <HBG2.Setting.hbg2.tendCybernetic.Desc>Wird zur Behandlungsqualität jeder Behandlung in einem Kybernetikbett addiert.</HBG2.Setting.hbg2.tendCybernetic.Desc>
+  <HBG2.SettingCat.Scarsandpermanentinjuries>Narben und bleibende Verletzungen</HBG2.SettingCat.Scarsandpermanentinjuries>
+  <HBG2.Setting.hbg2.healPermanent>Alte Narben und bleibende Verletzungen heilen</HBG2.Setting.hbg2.healPermanent>
+  <HBG2.Setting.hbg2.healPermanent.Desc>Solange ein Kolonist in einem Gen-2-Bett ruht, heilen Narben, bleibende Schäden und chronische Krankheiten langsam, und anhaltende Leiden wie Brüche oder Schlaganfälle werden zurückgedrängt.</HBG2.Setting.hbg2.healPermanent.Desc>
+  <HBG2.Setting.hbg2.cooperateLuci>Narben dem Luciferium überlassen</HBG2.Setting.hbg2.cooperateLuci>
+  <HBG2.Setting.hbg2.cooperateLuci.Desc>Steht der Kolonist schon unter Luciferium (oder heilen ihn Luci Heals More / Luciferium Overhaul), überlässt das Bett Narben und chronische Krankheiten der Droge, damit nichts doppelt heilt.</HBG2.Setting.hbg2.cooperateLuci.Desc>
+  <HBG2.SettingCat.Whatthebedspeedsup>Was das Bett beschleunigt</HBG2.SettingCat.Whatthebedspeedsup>
+  <HBG2.Setting.hbg2.speedUpDrugRecovery>Auch Drogen- und Vergiftungsgenesung beschleunigen</HBG2.Setting.hbg2.speedUpDrugRecovery>
+  <HBG2.Setting.hbg2.speedUpDrugRecovery.Desc>Beschleunigt auch die Genesung von Überdosis, Lebensmittelvergiftung, Hunger, Drogentoleranz und Sucht. Narkose, Laktation und Drogenrausch werden nie beschleunigt.</HBG2.Setting.hbg2.speedUpDrugRecovery.Desc>
+  <HBG2.SettingCat.Buildmenu>Baumenü</HBG2.SettingCat.Buildmenu>
+  <HBG2.Setting.hbg2.buildMenuGroups>Betten im Baumenü gruppieren</HBG2.Setting.hbg2.buildMenuGroups>
+  <HBG2.Setting.hbg2.buildMenuGroups.Desc>Vier Knöpfe im Baumenü (Einzel, Doppel, Königlich, Tier) statt einem Knopf je Bett; Stufe und Material wählst du in den Menüs, die sich öffnen.</HBG2.Setting.hbg2.buildMenuGroups.Desc>
+  <HBG2.Setting.hbg2.hideVanillaHospitalBed>Normales Krankenbett ausblenden</HBG2.Setting.hbg2.hideVanillaHospitalBed>
+  <HBG2.Setting.hbg2.hideVanillaHospitalBed.Desc>Nimmt das Krankenbett des Grundspiels aus dem Baumenü, weil Gen-2-Betten es ersetzen; gebaute Betten bleiben, und das Forschungsprojekt bleibt, weil Vitalmonitore es brauchen.</HBG2.Setting.hbg2.hideVanillaHospitalBed.Desc>
+  <HBG2.SettingCat.Newbeds>Neue Betten</HBG2.SettingCat.Newbeds>
+  <HBG2.Setting.hbg2.newBedsMedical>Neue Einzel- und Doppelbetten starten als Stationsbetten</HBG2.Setting.hbg2.newBedsMedical>
+  <HBG2.Setting.hbg2.newBedsMedical.Desc>Neu gebaute Einzel- und Doppelbetten der Gen 2 sind medizinische Betten (nur Patienten, niemand besitzt sie); aus, starten sie als persönliche Betten. Vorhandene Betten ändern sich nie.</HBG2.Setting.hbg2.newBedsMedical.Desc>
+  <HBG2.SettingCat.Lookandinformation>Aussehen und Information</HBG2.SettingCat.Lookandinformation>
+  <HBG2.Setting.hbg2.colourByRole>Betten nach Rolle färben</HBG2.Setting.hbg2.colourByRole>
+  <HBG2.Setting.hbg2.colourByRole.Desc>Färbt Gen-2-Matratzen wie normale Bettlaken: medizinisch blau, normal grün, Sklave gelb, Gefangener orange.</HBG2.Setting.hbg2.colourByRole.Desc>
+  <HBG2.Setting.hbg2.inspectReadout>Zeigen, was das Bett tut</HBG2.Setting.hbg2.inspectReadout>
+  <HBG2.Setting.hbg2.inspectReadout.Desc>Zeigt im Infofeld die Heilfaktoren, die Bettart und wer gerade heilt, und fügt der Infokarte drei Zeilen hinzu.</HBG2.Setting.hbg2.inspectReadout.Desc>
+  <HBG2.Setting.hbg2.firstBedLetter>Betten einmal erklären (Brief)</HBG2.Setting.hbg2.firstBedLetter>
+  <HBG2.Setting.hbg2.firstBedLetter.Desc>Schickt je Spiel einen Brief, wenn das erste Gen-2-Bett gebaut ist, und erklärt persönliche Betten und Stationsbetten.</HBG2.Setting.hbg2.firstBedLetter.Desc>
+  <HBG2.SettingCat.Building>Bauen</HBG2.SettingCat.Building>
+  <HBG2.Setting.hbg2.costNormalBed>Baukosten des passenden normalen Betts</HBG2.Setting.hbg2.costNormalBed>
+  <HBG2.Setting.hbg2.costNormalBed.Desc>Jedes Gen-2-Bett kostet so viel wie das passende normale Bett: Einzel wie ein Bett, Doppel wie ein Doppelbett, Königlich wie ein königliches Bett, Tier wie ein Tierbett.</HBG2.Setting.hbg2.costNormalBed.Desc>
+  <HBG2.Setting.hbg2.costOneResource>Baukosten von einer Einheit</HBG2.Setting.hbg2.costOneResource>
+  <HBG2.Setting.hbg2.costOneResource.Desc>Jedes Gen-2-Bett entsteht aus einer einzigen Einheit seines Materials; geht vor den Kosten des normalen Betts oben.</HBG2.Setting.hbg2.costOneResource.Desc>
+  <HBG2.Setting.hbg2.skillToOne>Bauskill 1</HBG2.Setting.hbg2.skillToOne>
+  <HBG2.Setting.hbg2.skillToOne.Desc>Jeder Kolonist kann jedes Gen-2-Bett bauen.</HBG2.Setting.hbg2.skillToOne.Desc>
+  <HBG2.SettingCat.Archotechmiraclebed>Archotech-Wunderbett</HBG2.SettingCat.Archotechmiraclebed>
+  <HBG2.Setting.hbg2.cheatBed>Archotech-Wunderbett</HBG2.Setting.hbg2.cheatBed>
+  <HBG2.Setting.hbg2.cheatBed.Desc>Fügt das Archotech-Wunderbett hinzu (einzeln und königlich doppelt): eine Einheit Material, keine Forschung, heilt alles, auch verlorene Gliedmaßen.</HBG2.Setting.hbg2.cheatBed.Desc>
+  <HBG2.Setting.hbg2.woundArchotech>Wundheilung (Wunderbett)</HBG2.Setting.hbg2.woundArchotech>
+  <HBG2.Setting.hbg2.woundArchotech.Desc>Wie viel schneller Verletzungen in einem Wunderbett heilen, vor dem Qualitätsfaktor des Betts.</HBG2.Setting.hbg2.woundArchotech.Desc>
+  <HBG2.Setting.hbg2.infectionArchotech>Infektionsheilung (Wunderbett)</HBG2.Setting.hbg2.infectionArchotech>
+  <HBG2.Setting.hbg2.infectionArchotech.Desc>Wie viel schneller Wundinfektionen in einem Wunderbett abklingen, vor dem Qualitätsfaktor des Betts.</HBG2.Setting.hbg2.infectionArchotech.Desc>
+  <HBG2.Setting.hbg2.immunityArchotech>Krankheitsimmunität (Wunderbett)</HBG2.Setting.hbg2.immunityArchotech>
+  <HBG2.Setting.hbg2.immunityArchotech.Desc>Faktor für die Immunitätsgewinnrate in einem Wunderbett gegen Krankheiten wie Pest, Grippe oder Malaria.</HBG2.Setting.hbg2.immunityArchotech.Desc>
+  <HBG2.Setting.hbg2.surgeryArchotech>Operationserfolg (Wunderbett)</HBG2.Setting.hbg2.surgeryArchotech>
+  <HBG2.Setting.hbg2.surgeryArchotech.Desc>Faktor für die Erfolgschance von Operationen in einem Wunderbett; das Spiel begrenzt die Endchance weiterhin.</HBG2.Setting.hbg2.surgeryArchotech.Desc>
+  <HBG2.Setting.hbg2.tendArchotech>Behandlungsbonus (Wunderbett)</HBG2.Setting.hbg2.tendArchotech>
+  <HBG2.Setting.hbg2.tendArchotech.Desc>Wird zur Behandlungsqualität jeder Behandlung in einem Wunderbett addiert.</HBG2.Setting.hbg2.tendArchotech.Desc>
+  <HBG2.Preset.standard>Standard</HBG2.Preset.standard>
+  <HBG2.Preset.standard.Desc>Die ausgelieferten Heilwerte jeder Stufe.</HBG2.Preset.standard.Desc>
+  <HBG2.Preset.gentle>Sanft</HBG2.Preset.gentle>
+  <HBG2.Preset.gentle.Desc>Näher am Grundspiel: Gen-2-Betten helfen, eine schwere Wunde dauert aber immer noch Tage.</HBG2.Preset.gentle.Desc>
+  <HBG2.Preset.strong>Stark</HBG2.Preset.strong>
+  <HBG2.Preset.strong.Desc>Schnelle Regeneration: Am nächsten Morgen steht der Kolonist wieder auf den Beinen.</HBG2.Preset.strong.Desc>
+  <HBG2.Compat.Royalty.What>Königliche Gen-2-Betten und das Wunder-Doppelbett zählen für Kolonisten mit Titel als königliche Betten.</HBG2.Compat.Royalty.What>
+  <HBG2.Compat.Ideology.What>Gen-2-Betten für Menschen verbinden sich mit einem Schlafbeschleuniger, wie das normale Krankenbett.</HBG2.Compat.Ideology.What>
+  <HBG2.Compat.Biotech.What>Geburten in einem Gen-2-Bett bekommen einen Bonus auf die Ritualqualität; Laktation wird nie beschleunigt.</HBG2.Compat.Biotech.What>
+  <HBG2.Compat.RimWard.What>Gen-2-Betten arbeiten als RimWard-Krankenbetten; mit Hearth &amp; Harbor nennt der Brief zum ersten Bett den gemeinsamen Knopf „Nutzung“; Narkose hält genau so lange wie in einem normalen Bett.</HBG2.Compat.RimWard.What>
+  <HBG2.Compat.LuciferiumOverhaul.What>Das Heilen von Narben wartet, solange Luciferium den Kolonisten heilt (Heilung, „Narben dem Luciferium überlassen“); nachwachsende Gliedmaßen werden nie angerührt.</HBG2.Compat.LuciferiumOverhaul.What>
+  <HBG2.Compat.LuciHealsMore.What>Das Heilen von Narben wartet, solange Luciferium den Kolonisten heilt (Heilung, „Narben dem Luciferium überlassen“); nachwachsende Gliedmaßen werden nie angerührt.</HBG2.Compat.LuciHealsMore.What>
+  <HBG2.Compat.MoreInjuriesContinued.What>Brüche, Gehirnerschütterungen und andere selbstheilende Leiden heilen schneller; Hirnschäden heilen mit der Narben-Einstellung.</HBG2.Compat.MoreInjuriesContinued.What>
+  <HBG2.Compat.MoreInjuriesOrganFailure.What>Organversagen erholt sich schneller; das Wunderbett löst Herzstillstand-Sperren.</HBG2.Compat.MoreInjuriesOrganFailure.What>
+  <HBG2.Compat.QualityFactors.What>Die Bettqualität verstärkt die Heilfaktoren weiter.</HBG2.Compat.QualityFactors.What>
+  <HBG2.Compat.VanillaFactionsExpandedEmpire.What>Königliche Gen-2-Betten zählen auch für dessen Titel als königliche Betten.</HBG2.Compat.VanillaFactionsExpandedEmpire.What>
+</LanguageData>

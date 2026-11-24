@@ -32,9 +32,28 @@ namespace HospitalBedsGen2.Tests
         internal static void Set(string key, bool v) { K.Set(key, v); DefMutator.ApplyAll(); }
         internal static void Set(string key, float v) { K.Set(key, v); DefMutator.ApplyAll(); }
 
+        // A w x h patch near the anchor whose cells (and a ring) hold nothing but plants and filth: no item, blueprint, frame or building.
+        internal static bool FindSpot(Map map, int w, int h, out CellRect rect)
+        {
+            rect = default;
+            var center = TestCells.Anchor(map);
+            foreach (var c in GenRadial.RadialCellsAround(center, 50f, true))
+            {
+                var r = CellRect.CenteredOn(c, w, h);
+                if (!r.ExpandedBy(1).InBounds(map)) continue;
+                bool ok = true;
+                foreach (var cell in r.ExpandedBy(1))
+                {
+                    if (!cell.Standable(map) || cell.Fogged(map) || cell.GetThingList(map).Any(x => x.def.category != ThingCategory.Plant && x.def.category != ThingCategory.Filth)) { ok = false; break; }
+                }
+                if (ok && TestCells.Reachable(map, center, r.CenterCell)) { rect = r; return true; }
+            }
+            return false;
+        }
+
         internal static Building_Bed SpawnBed(TestContext t, ThingDef def, ThingDef stuff, QualityCategory q = QualityCategory.Normal)
         {
-            if (!TestCells.TryFindFreeRect(t.Map, 4, 4, out var rect)) { t.Check(false, "free 4x4 spot for " + def.defName); return null; }
+            if (!FindSpot(t.Map, 4, 4, out var rect)) { t.Check(false, "free 4x4 spot for " + def.defName); return null; }
             if (def.MadeFromStuff && stuff == null) stuff = GenStuff.DefaultStuffFor(def);
             var thing = ThingMaker.MakeThing(def, def.MadeFromStuff ? stuff : null);
             thing.TryGetComp<CompQuality>()?.SetQuality(q, ArtGenerationContext.Colony);
@@ -64,6 +83,15 @@ namespace HospitalBedsGen2.Tests
             var h = p.health.hediffSet.GetFirstHediffOfDef(def);
             if (h == null) return Add(p, def, sev);
             h.Severity = sev; return h;
+        }
+
+        // As a doctor would: vanilla's TuckIntoBed (job + mind state), else a downed pawn falls back to Wait_Downed at once.
+        // Patients get NoCare (nobody tends, only natural healing), which rules out medical beds: so the bed becomes the patient's own.
+        internal static void Tuck(Pawn p, Building_Bed bed)
+        {
+            if (bed.Medical) bed.Medical = false;
+            p.ownership.ClaimBedIfNonMedical(bed);
+            RestUtility.TuckIntoBed(bed, p, p, false);
         }
 
         internal static BodyPartRecord Torso(Pawn p) => p.RaceProps.body.corePart;
@@ -145,12 +173,13 @@ namespace HospitalBedsGen2.Tests
         {
             var map = t.Map;
             var wood = ThingDefOf.WoodLog;
-            if (!TestCells.TryFindFreeRect(map, 5, 5, out var store)) { t.Check(false, "room for materials"); yield break; }
+            if (!T.FindSpot(map, 5, 5, out var store)) { t.Check(false, "room for materials"); yield break; }
             var spawned = new List<Thing>();
-            void Put(ThingDef d, int n) { while (n > 0) { var x = ThingMaker.MakeThing(d); x.stackCount = Math.Min(n, d.stackLimit); n -= x.stackCount; GenPlace.TryPlaceThing(x, store.RandomCell, map, ThingPlaceMode.Near, out var placed); spawned.Add(placed); } }
+            void Put(ThingDef d, int n) { while (n > 0) { var x = ThingMaker.MakeThing(d); x.stackCount = Math.Min(n, d.stackLimit); n -= x.stackCount; GenPlace.TryPlaceThing(x, store.CenterCell, map, ThingPlaceMode.Near, out var placed); spawned.Add(placed); } }
             Put(wood, 900); Put(ThingDefOf.MedicineHerbal, 80); Put(ThingDefOf.Gold, 200);
             foreach (var d in new[] { "HBG2_BedHerbal", "HBG2_BedHerbalDouble", "HBG2_BedHerbalRoyal", "HBG2_AnimalHerbal" })
                 foreach (var c in T.Def(d).CostList ?? new List<ThingDefCountClass>()) if (c.thingDef != ThingDefOf.MedicineHerbal && c.thingDef != ThingDefOf.Gold) Put(c.thingDef, c.count * 2);
+            map.areaManager.Home[store.CenterCell] = true;
             var research = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("ComplexFurniture");
             if (research != null && !research.IsFinished) Find.ResearchManager.FinishProject(research, false, null, false);
             yield return 1;
@@ -175,7 +204,7 @@ namespace HospitalBedsGen2.Tests
                 T.CloseFloatMenus();
                 t.Check(Find.DesignatorManager.SelectedDesignator == e && e.StuffDef == wood, name + ": the bed is selected with wood (" + e.StuffDef?.defName + ")");
                 t.Check(Traverse.Create(drop).Field("activeDesignator").GetValue<Designator>() == e, name + ": the group button now shows this bed");
-                if (!TestCells.TryFindFreeRect(map, 4, 4, out var spot)) { t.Check(false, "room for " + name); continue; }
+                if (!T.FindSpot(map, 4, 4, out var spot)) { t.Check(false, "room for " + name); continue; }
                 var acc = e.CanDesignateCell(spot.CenterCell);
                 t.Check(acc.Accepted, name + ": can be placed (" + acc.Reason + ")");
                 if (acc.Accepted) e.DesignateSingleCell(spot.CenterCell);
@@ -211,6 +240,7 @@ namespace HospitalBedsGen2.Tests
             foreach (var x in targets)
             {
                 var built = x.pos.GetThingList(map).FirstOrDefault(th => th.def == x.def);
+                if (built == null) t.Note(x.def.defName + " at " + x.pos + " holds: " + string.Join(", ", x.pos.GetThingList(map).Select(th => th.def.defName + (th is Frame f ? " (frame, work " + f.workDone.ToString("0") + ", " + string.Join("/", f.TotalMaterialCost().Select(c => c.thingDef.defName + " " + f.resourceContainer.TotalStackCountOfDef(c.thingDef) + "/" + c.count)) + ")" : ""))));
                 t.Check(built != null && built.Stuff == wood, x.def.defName + ": built by a colonist from wood after " + waited + " ticks (" + (built?.Stuff?.defName ?? "not built") + ")");
             }
             T.ClearAllBeds(map);
@@ -260,7 +290,7 @@ namespace HospitalBedsGen2.Tests
                 bruise = p.health.hediffSet.hediffs.FirstOrDefault(h => h.def == bruiseDef) ?? T.Add(p, bruiseDef, 14f, torso);
                 bruise.Severity = 14f;
                 if (hangSped) T.Ensure(p, hangDef, 0.9f);
-                p.jobs.Notify_TuckedIntoBed(bed);
+                T.Tuck(p, bed);
                 inBed = p.CurrentBed() == bed;
                 return new[] { p.health.hediffSet.GetFirstHediffOfDef(anest)?.Severity ?? 0f, bruise.Severity, hangSped ? p.health.hediffSet.GetFirstHediffOfDef(hangDef)?.Severity ?? 0f : 0f };
             }
@@ -320,7 +350,7 @@ namespace HospitalBedsGen2.Tests
             var p = T.NewPatient(t);
             T.Add(p, T.Hd("Anesthetic"), 1f);
             T.Add(p, DefDatabase<HediffDef>.GetNamed("Bruise"), 3f, T.Torso(p));
-            p.jobs.Notify_TuckedIntoBed(bed);
+            T.Tuck(p, bed);
             yield return 1;
             t.Check((comp.CompInspectStringExtra() ?? "").Contains(p.LabelShortCap), "\"Healing now\" names the patient");
 
@@ -347,7 +377,7 @@ namespace HospitalBedsGen2.Tests
             t.Check(dbl.Medical && !royal.Medical && animal.Medical, "defaults: double ward, royal personal, animal medical (" + dbl.Medical + ", " + royal.Medical + ", " + animal.Medical + ")");
             T.Set(HBG2Settings.NewBedsMedical, false);
             var single2 = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), wood);
-            t.Check(!single2.Medical && bed.Medical, "setting off: a new single starts personal, the older one stays a ward bed");
+            t.Check(!single2.Medical && dbl.Medical, "setting off: a new single starts personal, the double built before stays a ward bed");
             T.Clean(p, bed, dbl, royal, animal, single2);
             keep.Restore();
         }
@@ -486,7 +516,7 @@ namespace HospitalBedsGen2.Tests
             // infections: one patient per bed, same start
             var pi = T.NewPatient(t); var pv = T.NewPatient(t);
             foreach (var p in new[] { pi, pv }) { T.Add(p, anest, 1f); T.Add(p, HediffDefOf.WoundInfection, 0.5f, T.Torso(p)); }
-            pi.jobs.Notify_TuckedIntoBed(gen2); pv.jobs.Notify_TuckedIntoBed(vanilla);
+            T.Tuck(pi, gen2); T.Tuck(pv, vanilla);
             yield return 2000;
             float si = pi.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.WoundInfection)?.Severity ?? 0f;
             float sv = pv.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.WoundInfection)?.Severity ?? 0f;
@@ -591,6 +621,27 @@ namespace HospitalBedsGen2.Tests
             t.Check(HBG2SaveData.UseButtonShown == KitHearth.HearthHarbor, "letter names the Use button only together with Hearth & Harbor");
             t.Check(bed.Medical == true && (bed.GetComp<CompHBG2Info>().CompInspectStringExtra() ?? "").Contains("HBG2.Inspect.ModeMedical".Translate().ToString()), "our mode line agrees with the bed (ward)");
             T.Clean(bed);
+        }
+    }
+
+    sealed class DebugBedSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.debugbed";
+        public override bool ExplicitOnly => true;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var bed = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), ThingDefOf.WoodLog);
+            var p = T.NewPatient(t);
+            T.Add(p, T.Hd("Anesthetic"), 1f);
+            yield return 2;
+            t.Note("after anesthetic: downed " + p.Downed + " job " + p.CurJobDef?.defName + " posture " + p.GetPosture());
+            T.Tuck(p, bed);
+            for (int i = 0; i < 12; i++)
+            {
+                t.Note("tick " + i * 30 + ": downed " + p.Downed + " job " + p.CurJobDef?.defName + " posture " + p.GetPosture() + " pos " + p.Position + " slot " + RestUtility.GetBedSleepingSlotPosFor(p, bed) + " curBed " + p.CurrentBed()?.def.defName + " medical " + bed.Medical);
+                yield return 30;
+            }
+            T.Clean(p, bed);
         }
     }
 
