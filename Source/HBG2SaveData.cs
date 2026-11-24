@@ -10,9 +10,9 @@ namespace HospitalBedsGen2
     {
         internal static bool firstBedLetterShown;
 
-        internal static void Reset() { firstBedLetterShown = false; }
+        internal static void Reset() { firstBedLetterShown = false; HBG2_HealMapComponent.ResetAll(); }
 
-        internal static void Expose() => Scribe_Values.Look(ref firstBedLetterShown, "firstBedLetterShown", false);
+        internal static void Expose() => Scribe_Values.Look(ref firstBedLetterShown, "firstBedLetterShown", false, true);   // forceSave: an empty node would read as "no data"
 
         // A save that met the mod for the first time (1.x, or added mid-game) and already has Gen 2 beds never gets the letter.
         internal static void OnGameReady(bool joinedExistingSave)

@@ -25,8 +25,23 @@ namespace HospitalBedsGen2
                                                                // (×factor; overpowers stroke's +2/day ramp etc.)
 
         // Transient per-pawn countdown for the permanent-heal cadence (not serialized; just re-primes on load).
-        private readonly Dictionary<Pawn, int> permCountdown = new Dictionary<Pawn, int>();
-        private readonly List<Pawn> pruneBuffer = new List<Pawn>();
+        // Kept outside the component (per map id), so the component carries no fields at all: it is never saved, and a field-free
+        // component also means the save fingerprint has nothing transient to compare.
+        private static readonly Dictionary<int, Dictionary<Pawn, int>> countdowns = new Dictionary<int, Dictionary<Pawn, int>>();
+        private static readonly List<Pawn> pruneBuffer = new List<Pawn>();
+        private Dictionary<Pawn, int> permCountdown
+        {
+            get
+            {
+                if (!countdowns.TryGetValue(map.uniqueID, out var d)) countdowns[map.uniqueID] = d = new Dictionary<Pawn, int>();
+                return d;
+            }
+        }
+
+        public override void MapRemoved() => countdowns.Remove(map.uniqueID);
+
+        // A new Game object (new game or load): map ids start again, so old countdowns must go.
+        internal static void ResetAll() { countdowns.Clear(); pruneBuffer.Clear(); }
 
         // Scans that passed the "map has Gen 2 beds" early-out (diagnosis and the perf test).
         public static int ScansWithBeds;

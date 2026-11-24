@@ -19,14 +19,14 @@ Each bed carries `HBG2BedExtension { tier, form, isCheatBed }`. Settings are key
 Robotic = `MicroelectronicsBasics`, Cyber = `Fabrication` (set on the tier-base abstracts + the animal beds);
 the cheat beds have no research (available as soon as enabled). The old per-mod research projects
 (`HBG2_HerbalBeds/RoboticBeds/CyberBeds`, the "Fast Regen" tree) were removed. The vanilla `HospitalBed` is
-pulled from the build menu by default via `DefMutator.ApplyVanillaHospitalBed` (settings toggle
-`disableVanillaHospitalBed`, default true) — same `designationCategory`-null + `CacheDesPanels` trick as the
-cheat-bed toggle, with the original category snapshotted so it restores when toggled off.
+hidden from the build menu by default (setting `hbg2.hideVanillaHospitalBed`) through `PlaceWorker_HBG2Gate`
+(`Common/Patches/HospitalBedGate.xml`); the same gate hides cheat beds and, with the Beds section off, every Gen 2 bed.
+No architect category is rebuilt for that (only the build-menu grouping switch rebuilds Furniture).
 
 ## How each healing aspect is delivered
 
 - **Wounds/injuries 3/9/15×** — `Patch_Hediff_Injury_Heal` prefix multiplies the natural-heal `amount`
-  by `WoundFactor = settings.wound[tier] × bedQuality`. This is the **sole** wound multiplier;
+  by `WoundFactor = hbg2.wound<Tier> × bedQuality` (1 while the Healing section is off). This is the **sole** wound multiplier;
   `bed_healPerDay` stays at the vanilla hospital baseline of `10` so the realized factor equals the slider
   (no double-count). Covers vanilla + every More Injuries `InjuryBase` hediff for free.
 - **More Injuries self-healers** — `Patch_HediffComp_SeverityPerDay` postfix multiplies only the
@@ -71,13 +71,17 @@ cheat-bed toggle, with the original category snapshotted so it restores when tog
 
 ## Cheats (mod settings)
 
-`enableCheats` reveals: cost → vanilla bed cost (by form) **or** → 1 resource; construction skill → 1;
-Luciferium-edition permanent healing; enable cheat bed. `DefMutator` snapshots originals and restores on toggle-off.
+Settings run on JB Framework (`HBG2Settings.Register`): sections Healing, Beds, Cheats (hidden until
+`hbg2.showCheats`). Cheats: cost → vanilla bed cost (by form) **or** → 1 resource; construction skill → 1; the Archotech
+miracle bed. `DefMutator` writes every def change through `KitDefEdits` (groups healing/beds/cheats/groups/research) and
+restores exactly on toggle-off.
 
 ## Build
 
-`Source\build.ps1` (Roslyn `csc.exe`, refs the real game + Harmony DLLs). Pass `-Temp` if RimWorld is open.
-Ships no `0Harmony.dll`; depends on `brrainz.harmony`.
+`JBFramework/tools/jbmod HospitalBedsGen2 build` (1.7; `Source/HospitalBedsGen2.csproj` imports `JBFramework/build/JBMod.props`).
+1.6 is frozen (`1.6/Root` + `1.6`, `Source/Frozen16.sha256`). In-game suites: `jbmod HospitalBedsGen2 test all` (suites `hbg2.*`
+in `Source/Tests`, compiled only with JB_TESTS). German settings texts: `python3 -I Source/tools/german_settings.py` after
+`jbmod HospitalBedsGen2 lang --refresh`. Ships no `0Harmony.dll` and no `JBFramework.dll`.
 
 ## Textures
 

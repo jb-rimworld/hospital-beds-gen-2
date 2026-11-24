@@ -46,72 +46,28 @@
     <li>OskarPotocki.VFE.Empire</li>
     <li>RSev.qualityfactors</li>
   </loadAfter>
-  <description>So you built the legendary "Fast Regen" hospital beds, tucked your dying colonist in, and watched them heal at roughly the speed of continental drift. A decade of mods and updates quietly mugged those old beds in an alley and took their healing power.
+  <description>Hospital beds that actually heal. Three tiers (Herbal, Robotic, Cybernetic), each as single, double and royal bed, plus animal beds. A colonist resting in one heals wounds, infections and diseases several times faster, and with one switch even old scars and permanent injuries fade.
 
-Hospital Beds Gen 2 is the sequel nobody asked for but everybody's spleen needed. The beds went to the gym, and this time the healing is enforced by code instead of politely suggested by a stat that other mods love to ignore.
-
-Built on the freely available Fast Regen by DaLLaN. Thank you, DaLLaN. We took it from here.
+Built on the freely available Fast Regen by DaLLaN. Thank you, DaLLaN.
 
 == WHAT YOU GET ==
+- 12 beds in four build-menu buttons: Single, Double, Royal, Animal. Pick the tier, then the material.
+- Healing that is enforced by code, scaled by bed quality. The exact numbers are on each bed's info card and in the inspect pane.
+- New single and double beds start as ward beds; royal beds stay personal. The first bed you build explains the difference once.
+- Anaesthesia, lactation and drug highs are never sped up, so surgery and RimWard keep their timing.
+- Research is vanilla: Complex Furniture, Microelectronics, Fabrication. The vanilla hospital bed is hidden (switchable); its research stays, vitals monitors need it.
 
-Three tiers (Herbal, Robotic, Cybernetic). Each comes as a single bed, a double bed (double price, heals BOTH patients) and a royal double bed (same healing, fancier furniture for fancier people). Animals get all three tiers too, because the muffalo has suffered enough.
-
-Research is vanilla, no extra tech tree: Herbal needs Complex Furniture, Robotic needs Microelectronics, Cybernetic needs Fabrication. Construction skill 4 / 8 / 12. The vanilla hospital bed is hidden from the build menu by default, since these replace it. You can switch it back on in the settings.
-
-At normal quality, per tier (Herbal / Robotic / Cybernetic):
-- Wounds and injuries heal 3x / 9x / 15x faster.
-- Wound infections clear 2x / 5x / 10x faster.
-- Surgery success factor 1.15 / 1.30 / 1.50.
-- Tend quality bonus +0.15 / +0.30 / +0.50.
-- Disease immunity gain 2x / 3x / 5x.
-
-Quality matters. Wound and infection healing scale with bed quality, from 0.7x at Awful up to 2x at Legendary, so a Legendary Cybernetic bed is genuinely rude to the concept of injury. Surgery success scales with quality as in vanilla. Install Quality Factors and immunity and tend scale as well, and everything scales harder.
-
-More Injuries conditions (fractures, concussions, bleeds) mend faster too. Only the healing direction is multiplied, so nothing that is supposed to kill you gets help. We are healers, not saboteurs. Organ Failure conditions recover faster because the underlying organ heals faster.
-
-Costs are steep on purpose. A Cybernetic single bed wants 350 metallic material, 5 ultratech medicine, a bionic arm and 10 spacer components. Royal versions add gold (50 / 75 / 100). You are paying for results.
-
-== MOD SETTINGS ==
-
-Every healing knob is a slider, per tier: wound healing (1x to 30x), infection healing (1x to 30x), immunity (0.5x to 15x), surgery success (1x to 5x) and tend quality (+0 to +3). Want a Tier 1 bed that out-heals a glitterworld ER? Go nuts. Wound and infection sliders apply live, stat, cost and skill changes apply when you close the window.
-
-Also in there:
-- Disable the vanilla hospital bed (on by default).
-- Colour beds by role: blue for medical, green for normal, yellow for slaves, orange for prisoners (on by default).
-- Tier beds are ownable by default, so you can assign a scarred veteran to one. Flip any single bed to medical for a proper ward.
-
-== HEAL PERMANENT INJURIES ==
-
-Off by default, because even we have standards. Tick "Heal permanent injuries &amp; scars in Gen 2 beds" and a colonist resting in a Gen 2 bed (assigned bedroom bed or medical rest) slowly loses old scars, permanent damage and chronic diseases, one at a time. The bed also actively drives down lasting conditions that normally need surgery: fractures, hemorrhagic stroke, paralysis, lung collapse, permanent hearing loss, heart attacks and More Injuries brain damage. No Luciferium or any other mod required.
-
-It will not undo sterilisation or contraception. Some decisions were made on purpose.
-
-If a colonist is already under Luciferium, Luci Heals More or Luciferium Overhaul, the bed leaves scar and chronic curing to that system so nothing is healed twice. It still handles the serious stuff. Turn the cooperation off if you want the beds to out-heal the drug. A regrowing limb is never touched, and conditions that Even More Injuries / Diagnostics has not revealed yet are not cured behind your back.
-
-== THE CHEAT DRAWER ==
-
-Tick "Enable cheats" and a forbidden menu unfolds:
-- Build cost: the matching vanilla bed cost, or a single resource.
-- Construction skill requirement: 1.
-- The Archotech Miracle Bed (single and royal double). One piece of material, no research, 100000 hit points, fireproof, glows. It heals wounds at 100x by default, always cures permanent conditions (the checkbox above is not required), restores heart, lungs, kidneys and liver (bionic parts excluded), clears cardiac arrest locks from More Injuries and Organ Failure, and regrows lost body parts one at a time, biggest first. Pure, glorious cheating, and it has its own sliders.
-
-== ROYALTY ==
-
-The royal beds and the cheat double bed count as royal beds for noble bedroom requirements, under vanilla Royalty and Vanilla Factions Expanded - Empire. They default to non-medical so a noble can actually own them.
+== SETTINGS ==
+One settings window with search: Overview (presets Standard, Gentle, Strong; switch Healing or Beds off as a whole), Healing (every factor per tier), Beds, Compatibility, Diagnosis. Cheats (cheaper building, skill 1, the Archotech miracle bed) stay hidden until you ask for them. Old settings are taken over automatically.
 
 == COMPATIBILITY ==
+- Needs Harmony and JB Framework (RimWorld 1.7).
+- Royalty and VFE Empire: royal beds count as royal beds. Ideology: links to the sleep accelerator. Biotech: birth ritual bonus.
+- Works with RimWard, More Injuries, Organ Failure, Luci Heals More, Luciferium Overhaul and Quality Factors; all optional.
+- Safe to add mid-game. To remove it, deconstruct the Gen 2 beds first.
+- Multiplayer: not supported, untested.
 
-- Requires Harmony. Runs on RimWorld 1.6 and 1.7 (1.7 is still unstable, so blame Ludeon first).
-- No hard dependencies beyond Harmony. If an optional mod is missing, its feature just naps. Soft-compatible with: More Injuries (Continued), More Injuries: Organ Failure, Luci Heals More, Luciferium Overhaul, Quality Factors (Continued), Vanilla Factions Expanded - Empire.
-- Safe to add to an existing save. Removing it mid-save makes the game complain about the bed defs, so deconstruct them first if you ever leave.
+Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested.
 
-Now go forth and make "bleeding out" a quaint historical concept.
-
-== KEYWORDS ==
-
-QoL, quality of life, overpowered, medbed, regeneration, doctor, balance, immortal, sickbay, health
-
-== TRANSPARENCY ==
-
-This mod was built with the help of Claude Code, so yes, a robot wrote the code that heals your colonists. Copyright belongs to Julius Berger. The code is free for anyone to use however they like. Credit and a mention are welcome, but nobody will send a lawyer if you skip it.</description>
+Source: https://github.com/jb-rimworld/hospital-beds-gen-2 (MIT). Made with the help of Claude Code.</description>
 </ModMetaData>

@@ -19,14 +19,19 @@
     VFEE bedroom *bed* requirement contains <li>RoyalBed</li> (low titles also list DoubleBed), so this
     predicate selects exactly the bed lists across all titles/ranks and nothing else.
   -->
-  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Royalty">
-    <xpath>/Defs/RoyalTitleDef/bedroomRequirements/li[@Class="RoomRequirement_ThingAnyOf"][things/li='RoyalBed']/things</xpath>
-    <value>
-      <li>HBG2_BedHerbalRoyal</li>
-      <li>HBG2_BedRoboticRoyal</li>
-      <li>HBG2_BedCyberRoyal</li>
-      <li>HBG2_CheatBedDouble</li>
-    </value>
+  <!-- Only with Royalty: MayRequire on a patch operation did not stop it without the DLC (red error "Patch operation ... failed",
+       found by the no-DLC test run on 1.7), so the DLC is checked with PatchOperationFindMod. -->
+  <Operation Class="PatchOperationFindMod">
+    <mods><li>Royalty</li></mods>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/RoyalTitleDef/bedroomRequirements/li[@Class="RoomRequirement_ThingAnyOf"][things/li='RoyalBed']/things</xpath>
+      <value>
+        <li>HBG2_BedHerbalRoyal</li>
+        <li>HBG2_BedRoboticRoyal</li>
+        <li>HBG2_BedCyberRoyal</li>
+        <li>HBG2_CheatBedDouble</li>
+      </value>
+    </match>
   </Operation>
 
 </Patch>

@@ -18,6 +18,8 @@ namespace HospitalBedsGen2.Tests
         internal static KitMod K => Framework.Of<HBG2Mod>();
         internal static ThingDef Def(string n) => DefDatabase<ThingDef>.GetNamedSilentFail(n);
         internal static HediffDef Hd(string n) => DefDatabase<HediffDef>.GetNamedSilentFail(n);
+        // In jbmod slots an extra mod's packageId carries ".slotN", which KitDetect does not strip: detect RimWard by its type.
+        internal static bool RimWardLoaded => GenTypes.GetTypeInAnyAssembly("RimWard.CompHospitalBed") != null;
         internal static DesignationCategoryDef Furniture => DefDatabase<DesignationCategoryDef>.GetNamed("Furniture");
 
         // Remembers settings and puts them back (the template is the live profile of a global mod).
@@ -307,7 +309,7 @@ namespace HospitalBedsGen2.Tests
             t.Check(stillV && stillG, "the patient stayed in bed through both phases (" + stillV + ", " + stillG + ")");
 
             float aV = v0[0] - v1[0], aG = g0[0] - g1[0];
-            t.Check(aV > 0f && Mathf.Abs(aG - aV) <= 0.02f * aV + 1e-5f, "anaesthesia wears off exactly as fast as in a vanilla bed (" + aV.ToString("0.0000") + " vs " + aG.ToString("0.0000") + " per " + span + " ticks)" + (KitDetect.IsActive("juliusberger.rimward") ? " with RimWard" : ""));
+            t.Check(aV > 0f && Mathf.Abs(aG - aV) <= 0.02f * aV + 1e-5f, "anaesthesia wears off exactly as fast as in a vanilla bed (" + aV.ToString("0.0000") + " vs " + aG.ToString("0.0000") + " per " + span + " ticks)" + (T.RimWardLoaded ? " with RimWard loaded" : ""));
             float bV = v0[1] - v1[1], bG = g0[1] - g1[1];
             float factor = HBG2Core.WoundFactor(gen2);
             float vHeal = 12f + (T.Def("HospitalBed").building?.bed_healPerDay ?? 0f), gHeal = 12f + gen2.def.building.bed_healPerDay;
@@ -445,6 +447,10 @@ namespace HospitalBedsGen2.Tests
                 t.Check(HBG2Core.BedDefs.Where(d => d.building.bed_humanlike).All(d => d.GetCompProperties<CompProperties_AffectedByFacilities>().linkableFacilities.Contains(acc)), "every human Gen 2 bed links it");
             }
             else t.Check(acc == null && links.All(x => x != null), "no Ideology: no sleep accelerator, no empty link entry");
+            var royalBed = T.Def("HBG2_BedHerbalRoyal");
+            bool listed = DefDatabase<RoyalTitleDef>.AllDefs.Any(rt => rt.bedroomRequirements != null && rt.bedroomRequirements.OfType<RoomRequirement_ThingAnyOf>().Any(q => q.things != null && q.things.Contains(royalBed)));
+            if (ModsConfig.RoyaltyActive) t.Check(listed, "Royalty: royal Gen 2 beds count as royal beds for titles");
+            else t.Check(!listed, "no Royalty: the royal-bed patch is skipped without an error");
             var stat = DefDatabase<StatDef>.GetNamedSilentFail("BirthRitualQualityOffset");
             if (ModsConfig.BiotechActive)
             {
@@ -607,7 +613,7 @@ namespace HospitalBedsGen2.Tests
         public override bool ExplicitOnly => true;
         public override IEnumerable<int> Run(TestContext t)
         {
-            t.Check(KitDetect.IsActive("juliusberger.rimward"), "RimWard is loaded");
+            t.Check(T.RimWardLoaded, "RimWard is loaded (its CompHospitalBed type exists)");
             var def = T.Def("HBG2_BedHerbal");
             int n = def.comps.Count(c => c.GetType().Name == "CompProperties_HospitalBed");
             t.Check(n == 1, "RimWard's hospital-bed comp is on Gen 2 beds exactly once (" + n + ")");
@@ -621,27 +627,6 @@ namespace HospitalBedsGen2.Tests
             t.Check(HBG2SaveData.UseButtonShown == KitHearth.HearthHarbor, "letter names the Use button only together with Hearth & Harbor");
             t.Check(bed.Medical == true && (bed.GetComp<CompHBG2Info>().CompInspectStringExtra() ?? "").Contains("HBG2.Inspect.ModeMedical".Translate().ToString()), "our mode line agrees with the bed (ward)");
             T.Clean(bed);
-        }
-    }
-
-    sealed class DebugBedSuite : KitTestSuite
-    {
-        public override string Name => "hbg2.debugbed";
-        public override bool ExplicitOnly => true;
-        public override IEnumerable<int> Run(TestContext t)
-        {
-            var bed = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), ThingDefOf.WoodLog);
-            var p = T.NewPatient(t);
-            T.Add(p, T.Hd("Anesthetic"), 1f);
-            yield return 2;
-            t.Note("after anesthetic: downed " + p.Downed + " job " + p.CurJobDef?.defName + " posture " + p.GetPosture());
-            T.Tuck(p, bed);
-            for (int i = 0; i < 12; i++)
-            {
-                t.Note("tick " + i * 30 + ": downed " + p.Downed + " job " + p.CurJobDef?.defName + " posture " + p.GetPosture() + " pos " + p.Position + " slot " + RestUtility.GetBedSleepingSlotPosFor(p, bed) + " curBed " + p.CurrentBed()?.def.defName + " medical " + bed.Medical);
-                yield return 30;
-            }
-            T.Clean(p, bed);
         }
     }
 
@@ -666,8 +651,14 @@ namespace HospitalBedsGen2.Tests
         static void Postfix()
         {
             if (!WithBedsSeed.seedArmed) return;
+            Log.Message("[HBG2TEST] seed: Game.FinalizeInit, map " + (Find.CurrentMap != null));
+            LongEventHandler.ExecuteWhenFinished(Seed);
+        }
+
+        static void Seed()
+        {
             var map = Find.CurrentMap;
-            if (map == null) return;
+            if (map == null) { Log.Message("[HBG2TEST] seed: no map"); return; }
             int have = HBG2Core.BedDefs.Sum(d => map.listerThings.ThingsOfDef(d).Count);
             if (have > 0) { Log.Message("[HBG2TEST] beds after load: " + have); return; }
             int n = 0;
