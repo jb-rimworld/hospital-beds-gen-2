@@ -42,11 +42,12 @@ namespace HospitalBedsGen2
             // This comp's own contribution this tick (severityAdjustment accumulates across comps).
             float contribution = severityAdjustment - __state;
             if (contribution >= 0f) return; // only accelerate healing, never worsening
-            if (!HBG2Features.HealingOn) return;
+            // Cheapest test first (most pawns are not in a Gen 2 bed), the framework's settings read only for pawns that are.
             Pawn pawn = __instance.parent != null ? __instance.parent.pawn : null;
             if (pawn == null) return;
             Building_Bed bed = HBG2Core.Gen2BedOf(pawn);
             if (bed == null) return;
+            if (!HBG2Features.HealingOn) return;
             // Deny list: anaesthesia, lactation, drug highs, and (unless the setting is on) overdose / poisoning /
             // starvation / addiction / tolerance recovery are not injuries and must not be sped up.
             if (!HBG2Core.MayAccelerateRecovery(__instance.parent.def)) return;

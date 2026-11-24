@@ -51,6 +51,13 @@ namespace HospitalBedsGen2
         public override void MapComponentTick()
         {
             if (!map.IsHashIntervalTick(ScanInterval)) return;
+            Scan();
+        }
+
+        // One scan (tests call it directly). The pawn loop runs inside the framework's error fence: an exception (another mod's hediff,
+        // a broken pawn) is logged once, the game goes on, and three in a row pause Healing with a letter that says so.
+        internal void Scan()
+        {
             // Healing switched off: Gen 2 beds heal like vanilla hospital beds, the scan has nothing to do.
             if (!HBG2Features.HealingOn) { if (permCountdown.Count > 0) permCountdown.Clear(); return; }
 
@@ -75,6 +82,20 @@ namespace HospitalBedsGen2
             }
             ScansWithBeds++;
 
+            var k = HBG2Features.K;
+            if (k != null) k.Run(HBG2Settings.Healing, "heal scan", ScanPawns);   // one small delegate per scan of a map with beds
+            else ScanPawns();
+        }
+
+#if JB_TESTS
+        internal static bool testThrowOnce;   // hbg2.heal: proves the fence
+#endif
+
+        private void ScanPawns()
+        {
+#if JB_TESTS
+            if (testThrowOnce) { testThrowOnce = false; throw new System.InvalidOperationException("[JBTEST-EXPECTED] heal scan fence test"); }
+#endif
             var pawns = map.mapPawns.AllPawnsSpawned;
             for (int i = 0; i < pawns.Count; i++)
             {
