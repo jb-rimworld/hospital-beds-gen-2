@@ -46,24 +46,24 @@
     <li>OskarPotocki.VFE.Empire</li>
     <li>RSev.qualityfactors</li>
   </loadAfter>
-  <description>Hospital beds that actually heal. Three tiers (Herbal, Robotic, Cybernetic), each as single, double and royal bed, plus animal beds. A colonist resting in one heals wounds, infections and diseases several times faster, and with one switch even old scars and permanent injuries fade.
+  <description>Hospital beds that actually heal: three tiers (Herbal, Robotic, Cybernetic) as single, double, royal and animal beds. Wounds, infections and diseases heal several times faster; with one switch even old scars fade.
 
-Built on the freely available Fast Regen by DaLLaN. Thank you, DaLLaN.
+Built on Fast Regen by DaLLaN. Thank you.
 
 == WHAT YOU GET ==
 - 12 beds in four build-menu buttons: Single, Double, Royal, Animal. Pick the tier, then the material.
-- Healing that is enforced by code, scaled by bed quality. The exact numbers are on each bed's info card and in the inspect pane.
-- New single and double beds start as ward beds; royal beds stay personal. The first bed you build explains the difference once.
+- Healing enforced by code and scaled by bed quality; the real numbers are on the info card.
+- New single and double beds start as ward beds, royal beds stay personal; one letter explains it.
 - Anaesthesia, lactation and drug highs are never sped up, so surgery and RimWard keep their timing.
-- Research is vanilla: Complex Furniture, Microelectronics, Fabrication. The vanilla hospital bed is hidden (switchable); its research stays, vitals monitors need it.
+- Vanilla research. The vanilla hospital bed is hidden (switchable).
 
 == SETTINGS ==
-One settings window with search: Overview (presets Standard, Gentle, Strong; switch Healing or Beds off as a whole), Healing (every factor per tier), Beds, Compatibility, Diagnosis. Cheats (cheaper building, skill 1, the Archotech miracle bed) stay hidden until you ask for them. Old settings are taken over automatically.
+Settings with search and presets (Standard, Gentle, Strong); every factor per tier. Cheats, including the Archotech miracle bed, stay hidden until you ask. Old settings are taken over.
 
 == COMPATIBILITY ==
 - Needs Harmony and JB Framework (RimWorld 1.7).
 - Royalty and VFE Empire: royal beds count as royal beds. Ideology: links to the sleep accelerator. Biotech: birth ritual bonus.
-- Works with RimWard, More Injuries, Organ Failure, Luci Heals More, Luciferium Overhaul and Quality Factors; all optional.
+- Works with RimWard, More Injuries, Luci Heals More, Luciferium Overhaul, Quality Factors; all optional.
 - Safe to add mid-game. To remove it, deconstruct the Gen 2 beds first.
 - Multiplayer: not supported, untested.
 

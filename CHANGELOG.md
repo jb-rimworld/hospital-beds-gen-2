@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (RimWorld 1.7)
+## 2.0.0 (2026-11-24)
 - Needs JB Framework now (RimWorld 1.7 only; the 1.6 version stays as it was and needs only Harmony).
 - New settings window with search: Overview with presets (Standard, Gentle, Strong) and switches for Healing and Beds, then one page each for Healing, Beds, Compatibility and Diagnosis. Your old settings are taken over on the first start (a backup of the old file is kept).
 - Cheats stay hidden until you tick "Show cheat options" on the General page.
