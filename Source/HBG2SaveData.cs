@@ -27,14 +27,17 @@ namespace HospitalBedsGen2
         // (their shared bed protocol). Without H&H, RimWard shows the vanilla Medical toggle plus its own Hospital toggle.
         internal static bool UseButtonShown => KitDetect.IsActive("juliusberger.rimward") && KitHearth.HearthHarbor;
 
+        internal static bool NewSinglesStartMedical => HBG2Features.IsOn(HBG2Area.NewBedsMedical);
+
         internal static void NotifyBedBuilt(Building_Bed bed)
         {
             if (bed == null || bed.Faction != Faction.OfPlayer || Current.Game == null) return;
             if (!HBG2Features.IsOn(HBG2Area.FirstBedLetter) || firstBedLetterShown) return;
             firstBedLetterShown = true;
 
-            // bed.Medical is not set yet at this point (the default is applied after comp spawn), so read the def default.
-            bool medicalDefault = bed.def.building != null && bed.def.building.bed_defaultMedical;
+            // The letter explains how single and double beds start, whatever the first bed is (a royal bed starts personal, an
+            // animal bed always medical): so it follows the setting, not this bed's own default.
+            bool medicalDefault = NewSinglesStartMedical;
             bool rimward = UseButtonShown;
             string key = "HBG2.Letter.Body." + (medicalDefault ? "Medical" : "Personal") + (rimward ? ".RimWard" : "");
             Find.LetterStack.ReceiveLetter("HBG2.Letter.Label".Translate(), key.Translate(bed.LabelCap), LetterDefOf.NeutralEvent, new LookTargets(bed));
