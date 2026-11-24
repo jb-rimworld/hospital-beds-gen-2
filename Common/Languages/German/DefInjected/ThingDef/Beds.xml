@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HBG2_BedHerbal.label>Kräuter-Genesungsbett</HBG2_BedHerbal.label>
+  <HBG2_BedHerbal.description>Ein medizinisches Bett, mit Heilkräutern ausgestopft. Wunden schließen sich schneller, kleine Infektionen verlieren das Interesse. Die Gen-2-Krankenpflege beginnt hier, mit einer Matratze. Genaue Werte stehen auf der Infokarte.</HBG2_BedHerbal.description>
+  <HBG2_BedHerbalDouble.label>Kräuter-Genesungsdoppelbett</HBG2_BedHerbalDouble.label>
+  <HBG2_BedHerbalDouble.description>Das Kräuter-Genesungsbett für zwei Patienten. Jeder heilt so schnell wie im Einzelbett. Der zweite Patient ist der einzige Unterschied, und die zweite Rechnung.</HBG2_BedHerbalDouble.description>
+  <HBG2_BedHerbalRoyal.label>Königliches Kräuter-Genesungsbett</HBG2_BedHerbalRoyal.label>
+  <HBG2_BedHerbalRoyal.description>Ein Kräuter-Genesungsbett für zwei, für den Adel gepolstert. Es heilt wie die anderen Kräuterbetten und zählt für Titelträger als königliches Bett (Royalty).</HBG2_BedHerbalRoyal.description>
+  <HBG2_BedRobotic.label>Robotisches Genesungsbett</HBG2_BedRobotic.label>
+  <HBG2_BedRobotic.description>Ein computergesteuertes medizinisches Bett mit Behandlungsarm. Wunden schließen sich deutlich schneller, Infektionen werden entschlossen behandelt, Operationen gelingen leichter. Der Arm hat noch keine Beschwerde eingereicht.</HBG2_BedRobotic.description>
+  <HBG2_BedRoboticDouble.label>Robotisches Genesungsdoppelbett</HBG2_BedRoboticDouble.label>
+  <HBG2_BedRoboticDouble.description>Das robotische Genesungsbett für zwei Patienten. Zwei Behandlungsarme, zwei Patienten, ein Wartungsvertrag.</HBG2_BedRoboticDouble.description>
+  <HBG2_BedRoboticRoyal.label>Königliches robotisches Genesungsbett</HBG2_BedRoboticRoyal.label>
+  <HBG2_BedRoboticRoyal.description>Das robotische Genesungsbett in königlicher Ausstattung. Goldzierde, zwei Patienten und mehr Komfort, als irgendein Patient verlangt hat. Es zählt für Titelträger als königliches Bett (Royalty).</HBG2_BedRoboticRoyal.description>
+  <HBG2_BedCyber.label>Kybernetisches Genesungsbett</HBG2_BedCyber.label>
+  <HBG2_BedCyber.description>Ein Glitzerwelt-Krankenbett mit Mechanit-Matratze und Energiekern. Wunden schließen sich sehr schnell, Infektionen halten nicht lange, Operationen gelingen häufiger. Es diskutiert ausführlich mit dem Tod.</HBG2_BedCyber.description>
+  <HBG2_BedCyberDouble.label>Kybernetisches Genesungsdoppelbett</HBG2_BedCyberDouble.label>
+  <HBG2_BedCyberDouble.description>Das kybernetische Genesungsbett für zwei Patienten. Zwei Mechanit-Matratzen an der Spitze der Gen-2-Technik. Der Preis liegt ebenfalls an der Spitze.</HBG2_BedCyberDouble.description>
+  <HBG2_BedCyberRoyal.label>Königliches kybernetisches Genesungsbett</HBG2_BedCyberRoyal.label>
+  <HBG2_BedCyberRoyal.description>Das kybernetische Genesungsbett für zwei, in königlicher Ausstattung. Es heilt wie die anderen kybernetischen Betten und zählt für Titelträger als königliches Bett (Royalty). Medizinisch gesehen ein Thron.</HBG2_BedCyberRoyal.description>
+  <HBG2_AnimalHerbal.label>Kräuter-Genesungsbett für Tiere</HBG2_AnimalHerbal.label>
+  <HBG2_AnimalHerbal.description>Ein medizinisches Bett mit Heilkräutern, für Tiere bemessen. Wunden schließen sich schneller. Niemand hat die Muffalos gefragt, aber sie haben weniger gemeckert.</HBG2_AnimalHerbal.description>
+  <HBG2_AnimalRobotic.label>Robotisches Genesungsbett für Tiere</HBG2_AnimalRobotic.label>
+  <HBG2_AnimalRobotic.description>Ein computergestütztes medizinisches Bett für Tiere. Wunden schließen sich deutlich schneller, Infektionen klingen früher ab. Der Behandlungsarm ist sanft und fragt nicht nach der Art.</HBG2_AnimalRobotic.description>
+  <HBG2_AnimalCyber.label>Kybernetisches Genesungsbett für Tiere</HBG2_AnimalCyber.label>
+  <HBG2_AnimalCyber.description>Ein Glitzerwelt-Krankenbett für Tiere, mit Mechanit-Matratze. Wunden schließen sich sehr schnell, Infektionen halten nicht lange. Dein Thrumbo steht womöglich wieder, bevor du das hier zu Ende gelesen hast.</HBG2_AnimalCyber.description>
+  <HBG2_CheatBed.label>Archotech-Wunderbett</HBG2_CheatBed.label>
+  <HBG2_CheatBed.description>Eine Archotech-Platte, die Verletzungen nicht akzeptiert. Wunden, Infektionen, Krankheiten, Narben und verlorene Gliedmaßen werden ohne Papierkram erledigt. Aus einer einzigen Einheit Material baubar. Das ist Schummeln, und es steht dazu.</HBG2_CheatBed.description>
+  <HBG2_CheatBedDouble.label>Archotech-Wunder-Doppelbett</HBG2_CheatBedDouble.label>
+  <HBG2_CheatBedDouble.description>Die Archotech-Platte für zwei. Alles, was das einzelne Wunderbett erledigt, jetzt für zwei Patienten gleichzeitig, in königlicher Pracht. Sie zählt für Titelträger als königliches Bett (Royalty). Aus einer einzigen Einheit Material baubar.</HBG2_CheatBedDouble.description>
+</LanguageData>

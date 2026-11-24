@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HBG2_HealRateFactor.label>Heilungsfaktor</HBG2_HealRateFactor.label>
+  <HBG2_HealRateFactor.description>Wie stark dieses Bett die Wund- und Infektionsheilung von Hospital Beds Gen 2 vervielfacht, abhängig von seiner Baukunst-Qualität.</HBG2_HealRateFactor.description>
+</LanguageData>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HBG2.Settings.Category>Hospital Beds Gen 2</HBG2.Settings.Category>
+  <HBG2.Settings.Intro>Hospital Beds Gen 2: Jede Heilungsstellschraube einstellbar. Wund- und Infektionsregler wirken sofort. Werte, Kosten, Fertigkeit, Baumenü und Voreinstellung für neue Betten gelten, wenn du dieses Fenster schließt.</HBG2.Settings.Intro>
+  <HBG2.Settings.DisableVanilla>Vanilla-Krankenbett deaktivieren</HBG2.Settings.DisableVanilla>
+  <HBG2.Settings.DisableVanilla.Tip>Entfernt das Krankenbett des Basisspiels aus dem Baumenü, weil die Gen-2-Betten es ersetzen. Bereits gebaute Krankenbetten bleiben; nur neue lassen sich nicht bauen. Das Forschungsprojekt bleibt, denn Vitalmonitore brauchen es. Gilt, wenn du dieses Fenster schließt.</HBG2.Settings.DisableVanilla.Tip>
+  <HBG2.Settings.ColourByRole>Betten nach Rolle einfärben</HBG2.Settings.ColourByRole>
+  <HBG2.Settings.ColourByRole.Tip>Färbt die Gen-2-Matratzen nach ihrer Rolle wie die Laken der Vanilla-Betten: medizinisch = blau, normal = grün, Sklave = gelb, Gefangener = orange. Ausschalten für die schlichten grauen Texturen. Gilt sofort.</HBG2.Settings.ColourByRole.Tip>
+  <HBG2.Settings.BuildMenuGroups>Betten im Baumenü gruppieren</HBG2.Settings.BuildMenuGroups>
+  <HBG2.Settings.BuildMenuGroups.Tip>Vier Baumenü-Schaltflächen (Einzel, Doppel, Königlich, Tier) statt einer pro Bett. Stufe und Material wählst du im aufklappenden Menü. Ausschalten für eine Schaltfläche pro Bett. Gilt, wenn du dieses Fenster schließt.</HBG2.Settings.BuildMenuGroups.Tip>
+  <HBG2.Settings.InspectReadout>Zeigen, was das Bett tut</HBG2.Settings.InspectReadout>
+  <HBG2.Settings.InspectReadout.Tip>Zeigt im Inspektionsfenster die aktuellen Heilungsfaktoren, den Bettmodus und wer gerade geheilt wird, und fügt der Infokarte drei Zeilen hinzu. Gilt sofort.</HBG2.Settings.InspectReadout.Tip>
+  <HBG2.Settings.FirstBedLetter>Betten einmal erklären (Brief)</HBG2.Settings.FirstBedLetter>
+  <HBG2.Settings.FirstBedLetter.Tip>Schickt pro Spiel einen Brief, wenn das erste Gen-2-Bett gebaut wird, und erklärt persönliche Betten und Stationsbetten (medizinisch).</HBG2.Settings.FirstBedLetter.Tip>
+  <HBG2.Settings.HealPermanent>Dauerhafte Verletzungen und Narben in Gen-2-Betten heilen</HBG2.Settings.HealPermanent>
+  <HBG2.Settings.HealPermanent.Tip>Solange ein Kolonist in einem Gen-2-Bett ruht, als zugewiesenes Schlafzimmerbett oder bei medizinischer Ruhe, werden alte Narben, bleibende Schäden und chronische oder innere Krankheiten langsam geheilt. Das Bett drückt auch die Dauerzustände von More Injuries herunter (Brüche, Schlaganfall, Hirnschäden, Lähmung, Lungenkollaps, bleibender Hörverlust, Herzinfarkte). Funktioniert allein, ohne Luciferium-Mod.</HBG2.Settings.HealPermanent.Tip>
+  <HBG2.Settings.CooperateLuci>Mit Luciferium / Luci Heals More zusammenarbeiten</HBG2.Settings.CooperateLuci>
+  <HBG2.Settings.CooperateLuci.Tip>Standardmäßig an. Nimmt der Kolonist schon Luciferium (oder lässt Luci Heals More / Luciferium Overhaul seine Wunden nachwachsen oder heilen), überlässt das Bett Narben und chronische Leiden diesem System, damit keine Wunde doppelt geheilt wird. Brüche, Schlaganfall und andere schwere Zustände werden weiterhin heruntergedrückt. Ausschalten, wenn die Betten Luciferium übertreffen sollen.</HBG2.Settings.CooperateLuci.Tip>
+  <HBG2.Settings.NewBedsMedical>Neue Einzel- und Doppelbetten starten als Stationsbetten (medizinisch)</HBG2.Settings.NewBedsMedical>
+  <HBG2.Settings.NewBedsMedical.Tip>Standardmäßig an: Neu gebaute Gen-2-Einzel- und Doppelbetten sind medizinische Betten (nur Patienten, niemand besitzt sie), wie Krankenbetten. Aus: Sie starten als persönliche Betten, in denen ein Besitzer schläft und heilt. Königliche Betten starten immer als persönliche Betten. Bestehende Betten ändern sich nie; jedes Bett lässt sich einzeln umschalten. Gilt für Betten, die du nach dem Schließen dieses Fensters baust.</HBG2.Settings.NewBedsMedical.Tip>
+  <HBG2.Settings.WidenedRecovery>Auch Drogen- und Vergiftungserholung beschleunigen</HBG2.Settings.WidenedRecovery>
+  <HBG2.Settings.WidenedRecovery.Tip>Standardmäßig aus. Gen-2-Betten beschleunigen nur verletzungsartige Erholung. Narkose, Stillzeit und Drogenrausch werden nie beschleunigt. Mit dieser Option werden auch Überdosis, Lebensmittelvergiftung, Hunger, Drogentoleranz und Sucht schneller abgebaut.</HBG2.Settings.WidenedRecovery.Tip>
+  <HBG2.Settings.EnableCheats>Cheats aktivieren</HBG2.Settings.EnableCheats>
+  <HBG2.Settings.EnableCheats.Tip>Zeigt die übertriebenen Optionen unten (freier Freiheitsmodus).</HBG2.Settings.EnableCheats.Tip>
+  <HBG2.Settings.CostNormalBed>Baukosten = Kosten des passenden Vanilla-Betts</HBG2.Settings.CostNormalBed>
+  <HBG2.Settings.CostNormalBed.Tip>Einzel -&gt; normales Bett, Doppel -&gt; Doppelbett, Königlich -&gt; königliches Bett.</HBG2.Settings.CostNormalBed.Tip>
+  <HBG2.Settings.CostOneResource>Baukosten = 1 Ressource (überschreibt die Option darüber)</HBG2.Settings.CostOneResource>
+  <HBG2.Settings.CostOneResource.Tip>Jedes Bett ist aus einem einzigen Stück Holz, Stahl oder Stein baubar.</HBG2.Settings.CostOneResource.Tip>
+  <HBG2.Settings.SkillToOne>Bau-Fertigkeit -&gt; 1</HBG2.Settings.SkillToOne>
+  <HBG2.Settings.SkillToOne.Tip>Jeder Kolonist kann sie bauen.</HBG2.Settings.SkillToOne.Tip>
+  <HBG2.Settings.EnableCheatBed>Cheat-Bett aktivieren (Archotech-Wunderbett)</HBG2.Settings.EnableCheatBed>
+  <HBG2.Settings.EnableCheatBed.Tip>Ein absurd starkes Bett, aus 1 Ressource baubar, das buchstäblich alles heilt.</HBG2.Settings.EnableCheatBed.Tip>
+  <HBG2.Settings.ResetSliders>Alle Regler auf Standard zurücksetzen</HBG2.Settings.ResetSliders>
+  <HBG2.Settings.Tier1>Stufe 1: Kräuter-Genesungsbetten</HBG2.Settings.Tier1>
+  <HBG2.Settings.Tier2>Stufe 2: Robotische Genesungsbetten</HBG2.Settings.Tier2>
+  <HBG2.Settings.Tier3>Stufe 3: Kybernetische Genesungsbetten</HBG2.Settings.Tier3>
+  <HBG2.Settings.TierCheat>Cheat-Bett: Archotech-Wunderbett</HBG2.Settings.TierCheat>
+  <HBG2.Settings.Wound>Wund- und Verletzungsheilung</HBG2.Settings.Wound>
+  <HBG2.Settings.Infection>Infektionsheilung</HBG2.Settings.Infection>
+  <HBG2.Settings.Immunity>Faktor Krankheitsimmunität</HBG2.Settings.Immunity>
+  <HBG2.Settings.Surgery>Faktor Operationserfolg</HBG2.Settings.Surgery>
+  <HBG2.Settings.Tend>Bonus Behandlungsqualität</HBG2.Settings.Tend>
+  <HBG2.Tier.1>Kräuter</HBG2.Tier.1>
+  <HBG2.Tier.2>Robotisch</HBG2.Tier.2>
+  <HBG2.Tier.3>Kybernetisch</HBG2.Tier.3>
+  <HBG2.Tier.99>Archotech</HBG2.Tier.99>
+  <HBG2.Inspect.Header>Genesungsbett: {0}</HBG2.Inspect.Header>
+  <HBG2.Inspect.Factors>Heilung hier: Wunden x{0}, Infektionen x{1}</HBG2.Inspect.Factors>
+  <HBG2.Inspect.QualityIncluded>(Qualität {0} x{1} eingerechnet)</HBG2.Inspect.QualityIncluded>
+  <HBG2.Inspect.ModePersonal>Modus: persönliches Bett. Der Besitzer schläft und heilt hier.</HBG2.Inspect.ModePersonal>
+  <HBG2.Inspect.ModeMedical>Modus: Stationsbett. Nur Patienten, niemand besitzt es.</HBG2.Inspect.ModeMedical>
+  <HBG2.Inspect.Patient>{0} (Verletzungen: {1}, Infektionen: {2})</HBG2.Inspect.Patient>
+  <HBG2.Inspect.HealingNow>Heilt gerade: {0}</HBG2.Inspect.HealingNow>
+  <HBG2.Stat.Wound>Wundheilung</HBG2.Stat.Wound>
+  <HBG2.Stat.Wound.Desc>Wievielmal schneller Verletzungen heilen, solange jemand in diesem Bett ruht. Stufenfaktor mal Qualitätsfaktor des Betts. Der Stufenfaktor kommt aus den Mod-Optionen.</HBG2.Stat.Wound.Desc>
+  <HBG2.Stat.Infection>Infektionsheilung</HBG2.Stat.Infection>
+  <HBG2.Stat.Infection.Desc>Wievielmal schneller Wundinfektionen abklingen, solange jemand in diesem Bett ruht. Stufenfaktor mal Qualitätsfaktor des Betts. Der Stufenfaktor kommt aus den Mod-Optionen.</HBG2.Stat.Infection.Desc>
+  <HBG2.Stat.Permanent>Heilung dauerhafter Verletzungen</HBG2.Stat.Permanent>
+  <HBG2.Stat.Permanent.Desc>Ob das Ruhen in diesem Bett alte Narben und bleibende Verletzungen langsam heilt. Ein Schalter in den Mod-Optionen.</HBG2.Stat.Permanent.Desc>
+  <HBG2.Stat.Permanent.DescCheat>Dieses Bett heilt immer alte Narben, bleibende Verletzungen, chronische Leiden und verlorene Gliedmaßen.</HBG2.Stat.Permanent.DescCheat>
+  <HBG2.Stat.On>An</HBG2.Stat.On>
+  <HBG2.Stat.Off>Aus</HBG2.Stat.Off>
+  <HBG2.Stat.QualityNote>Dieses Bett hat Qualität {0}: Qualitätsfaktor x{1}, im Wert oben bereits eingerechnet.</HBG2.Stat.QualityNote>
+  <HBG2.Letter.Label>Genesungsbett gebaut</HBG2.Letter.Label>
+  <HBG2.Letter.Body.Medical>{0} heilt Wunden und Infektionen schneller als ein normales Bett, bei jedem, der darin ruht.\n\nGen-2-Einzel- und Doppelbetten werden als Stationsbetten gebaut: nur Patienten, niemand besitzt sie. Damit ein Kolonist ein eigenes Bett bekommt, das ihn über Nacht heilt, schalte am Bett den Knopf Medizinisch aus. Königliche Betten werden als persönliche Betten gebaut.\n\nGenaue Heilungswerte stehen auf der Infokarte und in den Mod-Optionen.</HBG2.Letter.Body.Medical>
+  <HBG2.Letter.Body.Personal>{0} heilt Wunden und Infektionen schneller als ein normales Bett, bei jedem, der darin ruht.\n\nGen-2-Einzel- und Doppelbetten werden als persönliche Betten gebaut: Der Besitzer schläft und heilt dort. Für eine Station schalte an jedem Bett den Knopf Medizinisch ein. Königliche Betten werden als persönliche Betten gebaut.\n\nGenaue Heilungswerte stehen auf der Infokarte und in den Mod-Optionen.</HBG2.Letter.Body.Personal>
+  <HBG2.Letter.Body.Medical.RimWard>{0} heilt Wunden und Infektionen schneller als ein normales Bett, bei jedem, der darin ruht.\n\nGen-2-Einzel- und Doppelbetten werden als Stationsbetten gebaut: nur Patienten, niemand besitzt sie. Damit ein Kolonist ein eigenes Bett bekommt, das ihn über Nacht heilt, stelle den Knopf „Nutzung“ des Betts auf Kolonist. Königliche Betten werden als persönliche Betten gebaut.\n\nGenaue Heilungswerte stehen auf der Infokarte und in den Mod-Optionen.</HBG2.Letter.Body.Medical.RimWard>
+  <HBG2.Letter.Body.Personal.RimWard>{0} heilt Wunden und Infektionen schneller als ein normales Bett, bei jedem, der darin ruht.\n\nGen-2-Einzel- und Doppelbetten werden als persönliche Betten gebaut: Der Besitzer schläft und heilt dort. Für eine Station stelle den Knopf „Nutzung“ des Betts auf Patient. Königliche Betten werden als persönliche Betten gebaut.\n\nGenaue Heilungswerte stehen auf der Infokarte und in den Mod-Optionen.</HBG2.Letter.Body.Personal.RimWard>
+  <HBG2.ResearchNote>Auch für Vitalmonitore nötig. Solange Hospital Beds Gen 2 das Vanilla-Krankenbett ausblendet, übernehmen dessen Genesungsbetten diese Rolle.</HBG2.ResearchNote>
+</LanguageData>

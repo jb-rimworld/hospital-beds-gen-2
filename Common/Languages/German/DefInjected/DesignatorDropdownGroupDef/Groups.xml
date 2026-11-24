@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HBG2_Group_Single.label>Gen-2-Genesungsbetten, einzeln</HBG2_Group_Single.label>
+  <HBG2_Group_Single.description>Einzelne Genesungsbetten aller erforschten Stufen.</HBG2_Group_Single.description>
+  <HBG2_Group_Double.label>Gen-2-Genesungsbetten, doppelt</HBG2_Group_Double.label>
+  <HBG2_Group_Double.description>Genesungsdoppelbetten aller erforschten Stufen.</HBG2_Group_Double.description>
+  <HBG2_Group_Royal.label>Gen-2-Genesungsbetten, königlich</HBG2_Group_Royal.label>
+  <HBG2_Group_Royal.description>Königliche Genesungsbetten aller erforschten Stufen.</HBG2_Group_Royal.description>
+  <HBG2_Group_Animal.label>Gen-2-Genesungsbetten, Tiere</HBG2_Group_Animal.label>
+  <HBG2_Group_Animal.description>Genesungsbetten für Tiere aller erforschten Stufen.</HBG2_Group_Animal.description>
+</LanguageData>

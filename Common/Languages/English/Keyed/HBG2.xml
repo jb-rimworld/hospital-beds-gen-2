@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HBG2.Settings.Category>Hospital Beds Gen 2</HBG2.Settings.Category>
+  <HBG2.Settings.Intro>Hospital Beds Gen 2: tune every healing knob. Wound and infection sliders apply live. Stat, cost, skill, build menu and new-bed defaults apply when you close this window.</HBG2.Settings.Intro>
+  <HBG2.Settings.DisableVanilla>Disable the vanilla hospital bed</HBG2.Settings.DisableVanilla>
+  <HBG2.Settings.DisableVanilla.Tip>Removes the base-game hospital bed from the build menu, since the Gen 2 beds replace it. Vanilla hospital beds already placed stay; you just cannot build new ones. The research project stays, because vitals monitors need it. Applies when you close this window.</HBG2.Settings.DisableVanilla.Tip>
+  <HBG2.Settings.ColourByRole>Colour beds by role</HBG2.Settings.ColourByRole>
+  <HBG2.Settings.ColourByRole.Tip>Tints the Gen 2 mattresses by their role like vanilla bed sheets: medical = blue, normal = green, slave = yellow, prisoner = orange. Turn off to keep the plain grey textures. Applies live.</HBG2.Settings.ColourByRole.Tip>
+  <HBG2.Settings.BuildMenuGroups>Group beds in the build menu</HBG2.Settings.BuildMenuGroups>
+  <HBG2.Settings.BuildMenuGroups.Tip>Four build-menu buttons (Single, Double, Royal, Animal) instead of one button per bed. The tier and the material are chosen in the menu that opens. Turn off for one flat button per bed. Applies when you close this window.</HBG2.Settings.BuildMenuGroups.Tip>
+  <HBG2.Settings.InspectReadout>Show what the bed does</HBG2.Settings.InspectReadout>
+  <HBG2.Settings.InspectReadout.Tip>Adds the current healing factors, the bed mode and who is being healed to the inspect pane, and three rows to the info card. Applies live.</HBG2.Settings.InspectReadout.Tip>
+  <HBG2.Settings.FirstBedLetter>Explain beds once (letter)</HBG2.Settings.FirstBedLetter>
+  <HBG2.Settings.FirstBedLetter.Tip>Sends one letter per game when the first Gen 2 bed is built, explaining personal beds and ward (medical) beds.</HBG2.Settings.FirstBedLetter.Tip>
+  <HBG2.Settings.HealPermanent>Heal permanent injuries and scars in Gen 2 beds</HBG2.Settings.HealPermanent>
+  <HBG2.Settings.HealPermanent.Tip>While a colonist rests in a Gen 2 bed, as an assigned bedroom bed or during medical rest, old scars, permanent damage and chronic or internal diseases are slowly cured. The bed also drives down More Injuries' lasting conditions (fractures, stroke, brain damage, paralysis, lung collapse, permanent hearing loss, heart attacks). Works on its own, no Luciferium mod required.</HBG2.Settings.HealPermanent.Tip>
+  <HBG2.Settings.CooperateLuci>Cooperate with Luciferium / Luci Heals More</HBG2.Settings.CooperateLuci>
+  <HBG2.Settings.CooperateLuci.Tip>On by default. If the colonist is already on Luciferium (or Luci Heals More / Luciferium Overhaul is regrowing or curing their wounds), the bed leaves scar and chronic curing to that system so the same wound is never healed twice. Fractures, stroke and other serious conditions are still driven down. Turn off if you want the beds to out-heal Luciferium.</HBG2.Settings.CooperateLuci.Tip>
+  <HBG2.Settings.NewBedsMedical>New single and double beds start as ward (medical) beds</HBG2.Settings.NewBedsMedical>
+  <HBG2.Settings.NewBedsMedical.Tip>On by default: newly built single and double Gen 2 beds are medical beds (patients only, nobody owns them), like hospital beds. Off: they start as personal beds that an owner sleeps and heals in. Royal beds always start as personal beds. Existing beds never change; every bed can be switched individually. Applies to beds built after you close this window.</HBG2.Settings.NewBedsMedical.Tip>
+  <HBG2.Settings.WidenedRecovery>Also speed up drug and poisoning recovery</HBG2.Settings.WidenedRecovery>
+  <HBG2.Settings.WidenedRecovery.Tip>Off by default. Gen 2 beds speed up injury-style recovery only. Anaesthesia, lactation and drug highs are never sped up. With this on, recovery from overdose, food poisoning, starvation, drug tolerance and addiction is sped up as well.</HBG2.Settings.WidenedRecovery.Tip>
+  <HBG2.Settings.EnableCheats>Enable cheats</HBG2.Settings.EnableCheats>
+  <HBG2.Settings.EnableCheats.Tip>Reveals the over-powered options below (free freedom mode).</HBG2.Settings.EnableCheats.Tip>
+  <HBG2.Settings.CostNormalBed>Build cost = matching vanilla bed cost</HBG2.Settings.CostNormalBed>
+  <HBG2.Settings.CostNormalBed.Tip>Single -&gt; normal bed, Double -&gt; double bed, Royal -&gt; royal bed.</HBG2.Settings.CostNormalBed.Tip>
+  <HBG2.Settings.CostOneResource>Build cost = 1 resource (overrides the option above)</HBG2.Settings.CostOneResource>
+  <HBG2.Settings.CostOneResource.Tip>Every bed buildable from a single piece of wood, steel or stone.</HBG2.Settings.CostOneResource.Tip>
+  <HBG2.Settings.SkillToOne>Construction skill requirement -&gt; 1</HBG2.Settings.SkillToOne>
+  <HBG2.Settings.SkillToOne.Tip>Any colonist can build them.</HBG2.Settings.SkillToOne.Tip>
+  <HBG2.Settings.EnableCheatBed>Enable the cheat bed (Archotech miracle bed)</HBG2.Settings.EnableCheatBed>
+  <HBG2.Settings.EnableCheatBed.Tip>An absurdly powerful bed, buildable from 1 resource, that heals literally everything.</HBG2.Settings.EnableCheatBed.Tip>
+  <HBG2.Settings.ResetSliders>Reset all sliders to defaults</HBG2.Settings.ResetSliders>
+  <HBG2.Settings.Tier1>Tier 1: Herbal recovery beds</HBG2.Settings.Tier1>
+  <HBG2.Settings.Tier2>Tier 2: Robotic recovery beds</HBG2.Settings.Tier2>
+  <HBG2.Settings.Tier3>Tier 3: Cybernetic recovery beds</HBG2.Settings.Tier3>
+  <HBG2.Settings.TierCheat>Cheat bed: Archotech miracle bed</HBG2.Settings.TierCheat>
+  <HBG2.Settings.Wound>Wound / injury healing</HBG2.Settings.Wound>
+  <HBG2.Settings.Infection>Infection healing</HBG2.Settings.Infection>
+  <HBG2.Settings.Immunity>Disease immunity factor</HBG2.Settings.Immunity>
+  <HBG2.Settings.Surgery>Surgery success factor</HBG2.Settings.Surgery>
+  <HBG2.Settings.Tend>Tend quality bonus</HBG2.Settings.Tend>
+  <HBG2.Tier.1>Herbal</HBG2.Tier.1>
+  <HBG2.Tier.2>Robotic</HBG2.Tier.2>
+  <HBG2.Tier.3>Cybernetic</HBG2.Tier.3>
+  <HBG2.Tier.99>Archotech</HBG2.Tier.99>
+  <HBG2.Inspect.Header>Recovery bed: {0}</HBG2.Inspect.Header>
+  <HBG2.Inspect.Factors>Healing here: wounds x{0}, infections x{1}</HBG2.Inspect.Factors>
+  <HBG2.Inspect.QualityIncluded>({0} quality x{1} included)</HBG2.Inspect.QualityIncluded>
+  <HBG2.Inspect.ModePersonal>Mode: personal bed. The owner sleeps and heals here.</HBG2.Inspect.ModePersonal>
+  <HBG2.Inspect.ModeMedical>Mode: ward bed. Patients only, nobody owns it.</HBG2.Inspect.ModeMedical>
+  <HBG2.Inspect.Patient>{0} (injuries: {1}, infections: {2})</HBG2.Inspect.Patient>
+  <HBG2.Inspect.HealingNow>Healing now: {0}</HBG2.Inspect.HealingNow>
+  <HBG2.Stat.Wound>Wound healing</HBG2.Stat.Wound>
+  <HBG2.Stat.Wound.Desc>How many times faster injuries heal while someone rests in this bed. Tier factor times quality factor of the bed. The tier factor comes from the mod options.</HBG2.Stat.Wound.Desc>
+  <HBG2.Stat.Infection>Infection healing</HBG2.Stat.Infection>
+  <HBG2.Stat.Infection.Desc>How many times faster wound infections clear while someone rests in this bed. Tier factor times quality factor of the bed. The tier factor comes from the mod options.</HBG2.Stat.Infection.Desc>
+  <HBG2.Stat.Permanent>Permanent injury cure</HBG2.Stat.Permanent>
+  <HBG2.Stat.Permanent.Desc>Whether resting in this bed slowly cures old scars and permanent injuries. A switch in the mod options.</HBG2.Stat.Permanent.Desc>
+  <HBG2.Stat.Permanent.DescCheat>This bed always cures old scars, permanent injuries, chronic conditions and lost limbs.</HBG2.Stat.Permanent.DescCheat>
+  <HBG2.Stat.On>On</HBG2.Stat.On>
+  <HBG2.Stat.Off>Off</HBG2.Stat.Off>
+  <HBG2.Stat.QualityNote>This bed is {0} quality: quality factor x{1}, already included in the value above.</HBG2.Stat.QualityNote>
+  <HBG2.Letter.Label>Recovery bed built</HBG2.Letter.Label>
+  <HBG2.Letter.Body.Medical>{0} heals wounds and infections faster than a normal bed, for whoever rests in it.\n\nSingle and double Gen 2 beds are built as ward beds: patients only, nobody owns them. To give a colonist a bed of their own that heals them overnight, switch off the Medical button on the bed. Royal beds are built as personal beds.\n\nExact healing figures are on the info card and in the mod options.</HBG2.Letter.Body.Medical>
+  <HBG2.Letter.Body.Personal>{0} heals wounds and infections faster than a normal bed, for whoever rests in it.\n\nSingle and double Gen 2 beds are built as personal beds: the owner sleeps and heals there. For a ward, switch on the Medical button on each bed. Royal beds are built as personal beds.\n\nExact healing figures are on the info card and in the mod options.</HBG2.Letter.Body.Personal>
+  <HBG2.Letter.Body.Medical.RimWard>{0} heals wounds and infections faster than a normal bed, for whoever rests in it.\n\nSingle and double Gen 2 beds are built as ward beds: patients only, nobody owns them. To give a colonist a bed of their own that heals them overnight, set the bed's Use button to Colonist. Royal beds are built as personal beds.\n\nExact healing figures are on the info card and in the mod options.</HBG2.Letter.Body.Medical.RimWard>
+  <HBG2.Letter.Body.Personal.RimWard>{0} heals wounds and infections faster than a normal bed, for whoever rests in it.\n\nSingle and double Gen 2 beds are built as personal beds: the owner sleeps and heals there. For a ward, set the bed's Use button to Patient. Royal beds are built as personal beds.\n\nExact healing figures are on the info card and in the mod options.</HBG2.Letter.Body.Personal.RimWard>
+  <HBG2.ResearchNote>Also required for vitals monitors. While Hospital Beds Gen 2 hides the vanilla hospital bed, its recovery beds take that role.</HBG2.ResearchNote>
+</LanguageData>
