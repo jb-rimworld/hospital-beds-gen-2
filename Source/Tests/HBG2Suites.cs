@@ -1,0 +1,634 @@
+#if JB_TESTS
+// In-game suites for Hospital Beds Gen 2 (handoff checks 1-19). Compiled only in test builds (JB_TESTS); never shipped.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using JBFramework;
+using JBFramework.Testing;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace HospitalBedsGen2.Tests
+{
+    internal static class T
+    {
+        internal static KitMod K => Framework.Of<HBG2Mod>();
+        internal static ThingDef Def(string n) => DefDatabase<ThingDef>.GetNamedSilentFail(n);
+        internal static HediffDef Hd(string n) => DefDatabase<HediffDef>.GetNamedSilentFail(n);
+        internal static DesignationCategoryDef Furniture => DefDatabase<DesignationCategoryDef>.GetNamed("Furniture");
+
+        // Remembers settings and puts them back (the template is the live profile of a global mod).
+        internal sealed class Keep
+        {
+            readonly Dictionary<string, float> vals = new Dictionary<string, float>();
+            readonly Dictionary<string, bool> secs = new Dictionary<string, bool>();
+            public Keep(params string[] keys) { foreach (var k in keys) vals[k] = K.Get(k); foreach (var s in new[] { HBG2Settings.Healing, HBG2Settings.Beds, HBG2Settings.Cheats }) secs[s] = K.Current.SectionOn(s); }
+            public void Restore() { foreach (var kv in vals) K.Set(kv.Key, kv.Value); foreach (var kv in secs) K.Current.SetSection(kv.Key, kv.Value); DefMutator.ApplyAll(); }
+        }
+
+        internal static void Set(string key, bool v) { K.Set(key, v); DefMutator.ApplyAll(); }
+        internal static void Set(string key, float v) { K.Set(key, v); DefMutator.ApplyAll(); }
+
+        internal static Building_Bed SpawnBed(TestContext t, ThingDef def, ThingDef stuff, QualityCategory q = QualityCategory.Normal)
+        {
+            if (!TestCells.TryFindFreeRect(t.Map, 4, 4, out var rect)) { t.Check(false, "free 4x4 spot for " + def.defName); return null; }
+            if (def.MadeFromStuff && stuff == null) stuff = GenStuff.DefaultStuffFor(def);
+            var thing = ThingMaker.MakeThing(def, def.MadeFromStuff ? stuff : null);
+            thing.TryGetComp<CompQuality>()?.SetQuality(q, ArtGenerationContext.Colony);
+            thing.SetFaction(Faction.OfPlayer);
+            return GenSpawn.Spawn(thing, rect.CenterCell, t.Map, Rot4.North) as Building_Bed;
+        }
+
+        internal static Pawn NewPatient(TestContext t)
+        {
+            var p = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+            GenSpawn.Spawn(p, t.FreeCellNearCenter(), t.Map);
+            if (p.playerSettings != null) p.playerSettings.medCare = MedicalCareCategory.NoCare;   // nobody tends: only natural healing
+            foreach (var h in p.health.hediffSet.hediffs.ToList()) if (h.def.isBad && !(h is Hediff_MissingPart)) p.health.RemoveHediff(h);
+            return p;
+        }
+
+        internal static Hediff Add(Pawn p, HediffDef def, float sev, BodyPartRecord part = null)
+        {
+            var h = HediffMaker.MakeHediff(def, p, part);
+            h.Severity = sev;
+            p.health.AddHediff(h, part);
+            return p.health.hediffSet.hediffs.FirstOrDefault(x => x.def == def && (part == null || x.Part == part)) ?? h;
+        }
+
+        internal static Hediff Ensure(Pawn p, HediffDef def, float sev)
+        {
+            var h = p.health.hediffSet.GetFirstHediffOfDef(def);
+            if (h == null) return Add(p, def, sev);
+            h.Severity = sev; return h;
+        }
+
+        internal static BodyPartRecord Torso(Pawn p) => p.RaceProps.body.corePart;
+
+        internal static void Clean(params Thing[] things) { foreach (var x in things) if (x != null && !x.Destroyed) x.Destroy(); }
+
+        internal static void ClearAllBeds(Map map)
+        {
+            foreach (var d in HBG2Core.BedDefs) foreach (var b in map.listerThings.ThingsOfDef(d).ToList()) b.Destroy();
+        }
+
+        internal static List<Designator> FurnitureDesignators() => Furniture.AllResolvedDesignators;
+
+        internal static List<Designator_Dropdown> OurDropdowns() => FurnitureDesignators().OfType<Designator_Dropdown>()
+            .Where(d => d.Elements.Count > 0 && d.Elements.All(e => HBG2Core.IsGen2Bed((e as Designator_Build)?.PlacingDef as ThingDef))).ToList();
+
+        internal static List<Designator_Build> OurFlat() => FurnitureDesignators().OfType<Designator_Build>()
+            .Where(b => HBG2Core.IsGen2Bed(b.PlacingDef as ThingDef)).ToList();
+
+        internal static int FloatMenus() => Find.WindowStack.Windows.Count(w => w is FloatMenu);
+        internal static void CloseFloatMenus() { foreach (var w in Find.WindowStack.Windows.Where(w => w is FloatMenu).ToList()) Find.WindowStack.TryRemove(w, false); }
+
+        internal static int OurLetters() => Find.LetterStack.LettersListForReading.Count(l => l.Label == "HBG2.Letter.Label".Translate().ToString());
+    }
+
+    // 1, 3, 4: four groups, no flat buttons, research gating, cheats hidden, mid-game toggle back and forth.
+    sealed class GroupsSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.groups";
+        public override string Section => HBG2Settings.Beds;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var keep = new T.Keep(HBG2Settings.BuildMenuGroups, HBG2Settings.ShowCheats, HBG2Settings.CheatBed);
+            t.Check(HBG2Features.MaterialMenuPatched, "the framework's material-menu patch is applied");
+            t.Check(HBG2Features.IsOn(HBG2Area.BuildMenuGroups), "groups on by default");
+            var drops = T.OurDropdowns();
+            t.Check(drops.Count == 4, "four Gen 2 dropdowns in Furniture (" + drops.Count + ")");
+            t.Check(T.OurFlat().Count == 0, "no flat Gen 2 bed button (" + T.OurFlat().Count + ")");
+            string[] heads = { "HBG2_BedHerbal", "HBG2_BedHerbalDouble", "HBG2_BedHerbalRoyal", "HBG2_AnimalHerbal" };
+            foreach (var h in heads)
+                t.Check(drops.Count(d => d.Elements.Any(e => (e as Designator_Build)?.PlacingDef?.defName == h)) == 1, "exactly one group holds " + h);
+            int elems = drops.Sum(d => d.Elements.Count);
+            t.Check(elems == 14, "the groups hold all 14 beds (" + elems + ")");
+            foreach (var d in drops)
+                foreach (var e in d.Elements.OfType<Designator_Build>())
+                {
+                    var def = (ThingDef)e.PlacingDef;
+                    bool cheat = def.GetModExtension<HBG2BedExtension>().isCheatBed;
+                    bool want = !cheat && def.IsResearchFinished;
+                    if (e.Visible != want) t.Check(false, def.defName + " visible " + e.Visible + ", expected " + want + " (research " + def.IsResearchFinished + ")");
+                }
+            t.Check(true, "every flyout entry is visible exactly when researched; miracle beds hidden while cheats are off");
+            var hb = T.FurnitureDesignators().SelectMany(d => d is Designator_Dropdown dd ? dd.Elements : new List<Designator> { d }).OfType<Designator_Build>().FirstOrDefault(b => b.PlacingDef?.defName == "HospitalBed");
+            t.Check(hb != null && !hb.Visible, "vanilla hospital bed is hidden (designator kept, gate says no)");
+
+            T.Set(HBG2Settings.BuildMenuGroups, false);
+            yield return 1;
+            t.Check(T.OurDropdowns().Count == 0 && T.OurFlat().Count == 14, "groups off mid-game: 14 flat buttons (" + T.OurFlat().Count + "), no group");
+            T.Set(HBG2Settings.BuildMenuGroups, true);
+            yield return 1;
+            t.Check(T.OurDropdowns().Count == 4 && T.OurFlat().Count == 0, "groups on again: four groups");
+
+            T.Set(HBG2Settings.ShowCheats, true); T.Set(HBG2Settings.CheatBed, true);
+            var cheatDes = T.OurDropdowns().SelectMany(d => d.Elements).OfType<Designator_Build>().Where(b => ((ThingDef)b.PlacingDef).GetModExtension<HBG2BedExtension>().isCheatBed).ToList();
+            t.Check(cheatDes.Count == 2 && cheatDes.All(b => b.Visible), "cheats shown + miracle bed on: both miracle beds visible in their groups");
+            keep.Restore();
+            yield return 1;
+            t.Check(cheatDes.All(b => !b.Visible), "cheats back off: miracle beds hidden again");
+        }
+    }
+
+    // 2, 3: each group opens the material menu once, the pick is remembered, the blueprint uses the material, colonists build it.
+    sealed class MaterialSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.material";
+        public override string Section => HBG2Settings.Beds;
+        public override int MaxTicks => 40000;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var map = t.Map;
+            var wood = ThingDefOf.WoodLog;
+            if (!TestCells.TryFindFreeRect(map, 5, 5, out var store)) { t.Check(false, "room for materials"); yield break; }
+            var spawned = new List<Thing>();
+            void Put(ThingDef d, int n) { while (n > 0) { var x = ThingMaker.MakeThing(d); x.stackCount = Math.Min(n, d.stackLimit); n -= x.stackCount; GenPlace.TryPlaceThing(x, store.RandomCell, map, ThingPlaceMode.Near, out var placed); spawned.Add(placed); } }
+            Put(wood, 900); Put(ThingDefOf.MedicineHerbal, 80); Put(ThingDefOf.Gold, 200);
+            foreach (var d in new[] { "HBG2_BedHerbal", "HBG2_BedHerbalDouble", "HBG2_BedHerbalRoyal", "HBG2_AnimalHerbal" })
+                foreach (var c in T.Def(d).CostList ?? new List<ThingDefCountClass>()) if (c.thingDef != ThingDefOf.MedicineHerbal && c.thingDef != ThingDefOf.Gold) Put(c.thingDef, c.count * 2);
+            var research = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("ComplexFurniture");
+            if (research != null && !research.IsFinished) Find.ResearchManager.FinishProject(research, false, null, false);
+            yield return 1;
+
+            var blueprints = new List<Blueprint_Build>();
+            foreach (var drop in T.OurDropdowns().OrderBy(d => d.Order))
+            {
+                var e = drop.Elements.OfType<Designator_Build>().FirstOrDefault(b => ((ThingDef)b.PlacingDef).defName.Contains("Herbal"));
+                if (e == null) { t.Check(false, "a herbal bed in every group"); continue; }
+                string name = e.PlacingDef.defName;
+                T.CloseFloatMenus();
+                var act = Traverse.Create(drop).Method("GetDesignatorSelectAction", new[] { typeof(Event), typeof(Designator) }).GetValue<Action>(new Event(), e);
+                act();
+                var menus = Find.WindowStack.Windows.OfType<FloatMenu>().ToList();
+                t.Check(menus.Count == 1, name + ": exactly one material menu opened (" + menus.Count + ")");
+                var opts = menus.Count == 0 ? new List<FloatMenuOption>() : Traverse.Create(menus[0]).Field("options").GetValue<List<FloatMenuOption>>();
+                var labels = opts.Select(o => o.Label).ToList();
+                var woodOpt = opts.FirstOrDefault(o => o.Label.ToLowerInvariant().Contains(wood.LabelAsStuff.ToLowerInvariant()));
+                t.Check(woodOpt != null, name + ": the menu offers wood (" + string.Join(" | ", labels.Take(6)) + ")");
+                t.Check(opts.All(o => { var s = Traverse.Create(o).Field("shownItem").GetValue<ThingDef>(); return s == null || map.listerThings.ThingsOfDef(s).Count > 0; }), name + ": only materials present on the map are listed");
+                woodOpt?.action?.Invoke();
+                T.CloseFloatMenus();
+                t.Check(Find.DesignatorManager.SelectedDesignator == e && e.StuffDef == wood, name + ": the bed is selected with wood (" + e.StuffDef?.defName + ")");
+                t.Check(Traverse.Create(drop).Field("activeDesignator").GetValue<Designator>() == e, name + ": the group button now shows this bed");
+                if (!TestCells.TryFindFreeRect(map, 4, 4, out var spot)) { t.Check(false, "room for " + name); continue; }
+                var acc = e.CanDesignateCell(spot.CenterCell);
+                t.Check(acc.Accepted, name + ": can be placed (" + acc.Reason + ")");
+                if (acc.Accepted) e.DesignateSingleCell(spot.CenterCell);
+                Find.DesignatorManager.Deselect();
+                var bp = spot.CenterCell.GetThingList(map).OfType<Blueprint_Build>().FirstOrDefault(b => b.def.entityDefToBuild == e.PlacingDef);
+                t.Check(bp != null && bp.stuffToUse == wood, name + ": blueprint made of wood (" + bp?.stuffToUse?.defName + ")");
+                if (bp != null) blueprints.Add(bp);
+                yield return 1;
+            }
+
+            // a second pick from the same group reopens the menu (the group remembers the bed, not a skipped menu)
+            var first = T.OurDropdowns().FirstOrDefault();
+            if (first != null)
+            {
+                var e = first.Elements.OfType<Designator_Build>().First(b => b.Visible);
+                var act = Traverse.Create(first).Method("GetDesignatorSelectAction", new[] { typeof(Event), typeof(Designator) }).GetValue<Action>(new Event(), e);
+                act();
+                t.Check(T.FloatMenus() == 1, "re-picking reopens the material menu once");
+                T.CloseFloatMenus(); Find.DesignatorManager.Deselect();
+            }
+
+            // real construction: colonists haul wood (and medicine, gold) to the frames and build
+            var builders = map.mapPawns.FreeColonistsSpawned.Where(p => !p.Downed && p.workSettings != null && !p.WorkTypeIsDisabled(WorkTypeDefOf.Construction)).ToList();
+            foreach (var p in builders) { p.skills.GetSkill(SkillDefOf.Construction).Level = 12; p.workSettings.SetPriority(WorkTypeDefOf.Construction, 1); }
+            t.Check(builders.Count > 0, builders.Count + " builder(s)");
+            var targets = blueprints.Select(b => (pos: b.Position, def: (ThingDef)b.def.entityDefToBuild)).ToList();
+            int waited = 0;
+            while (waited < 36000)
+            {
+                yield return 500; waited += 500;
+                if (targets.All(x => x.pos.GetThingList(map).Any(th => th.def == x.def))) break;
+            }
+            foreach (var x in targets)
+            {
+                var built = x.pos.GetThingList(map).FirstOrDefault(th => th.def == x.def);
+                t.Check(built != null && built.Stuff == wood, x.def.defName + ": built by a colonist from wood after " + waited + " ticks (" + (built?.Stuff?.defName ?? "not built") + ")");
+            }
+            T.ClearAllBeds(map);
+            foreach (var s in spawned) if (s != null && !s.Destroyed) s.Destroy();
+            foreach (var bp in blueprints) T.Clean(bp);
+        }
+    }
+
+    // 6, 7, 16 + RimWard: anaesthesia and lactation never sped up, injury healing x tier, the deny list classification.
+    sealed class RecoverySuite : KitTestSuite
+    {
+        public override string Name => "hbg2.recovery";
+        public override string Section => HBG2Settings.Healing;
+        public override int MaxTicks => 20000;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var keep = new T.Keep(HBG2Settings.WidenedRecovery);
+            var anest = T.Hd("Anesthetic");
+            // classification (7)
+            t.Check(anest != null && !HBG2Core.MayAccelerateRecovery(anest), "Anesthetic is never sped up");
+            var lact = T.Hd("Lactating");
+            if (ModsConfig.BiotechActive) t.Check(lact != null && !HBG2Core.MayAccelerateRecovery(lact), "Lactating is never sped up");
+            else t.Check(lact == null, "no Lactating def without Biotech");
+            foreach (var n in new[] { "AlcoholHigh", "PsychiteHigh" }) { var d = T.Hd(n); if (d != null) t.Check(!HBG2Core.MayAccelerateRecovery(d), n + " (a high) is never sped up"); }
+            T.Set(HBG2Settings.WidenedRecovery, false);
+            foreach (var n in new[] { "FoodPoisoning", "DrugOverdose", "PsychiteAddiction", "PsychiteTolerance" }) { var d = T.Hd(n); if (d != null) t.Check(!HBG2Core.MayAccelerateRecovery(d), n + ": not sped up with the setting off"); }
+            T.Set(HBG2Settings.WidenedRecovery, true);
+            foreach (var n in new[] { "FoodPoisoning", "DrugOverdose", "PsychiteAddiction", "PsychiteTolerance" }) { var d = T.Hd(n); if (d != null) t.Check(HBG2Core.MayAccelerateRecovery(d), n + ": sped up with the setting on"); }
+            t.Check(!HBG2Core.MayAccelerateRecovery(anest), "Anesthetic still not sped up with the setting on");
+            T.Set(HBG2Settings.WidenedRecovery, false);
+
+            // real ticks: the same patient, first in a vanilla hospital bed, then in a Normal herbal Gen 2 bed
+            var vanilla = T.SpawnBed(t, T.Def("HospitalBed"), null);
+            var gen2 = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), ThingDefOf.WoodLog);
+            var p = T.NewPatient(t);
+            if (vanilla == null || gen2 == null) yield break;
+            var bruiseDef = DefDatabase<HediffDef>.GetNamed("Bruise");
+            var torso = T.Torso(p);
+            T.Add(p, anest, 1f);
+            var bruise = T.Add(p, bruiseDef, 14f, torso);
+            var hangDef = T.Hd("Hangover");
+            bool hangSped = hangDef != null && HBG2Core.MayAccelerateRecovery(hangDef);
+            const int span = 6000;
+            float[] Run1(Building_Bed bed, out bool inBed)
+            {
+                T.Ensure(p, anest, 1f);
+                bruise = p.health.hediffSet.hediffs.FirstOrDefault(h => h.def == bruiseDef) ?? T.Add(p, bruiseDef, 14f, torso);
+                bruise.Severity = 14f;
+                if (hangSped) T.Ensure(p, hangDef, 0.9f);
+                p.jobs.Notify_TuckedIntoBed(bed);
+                inBed = p.CurrentBed() == bed;
+                return new[] { p.health.hediffSet.GetFirstHediffOfDef(anest)?.Severity ?? 0f, bruise.Severity, hangSped ? p.health.hediffSet.GetFirstHediffOfDef(hangDef)?.Severity ?? 0f : 0f };
+            }
+            float[] Now() => new[] { p.health.hediffSet.GetFirstHediffOfDef(anest)?.Severity ?? 0f, p.health.hediffSet.hediffs.FirstOrDefault(h => h.def == bruiseDef)?.Severity ?? 0f, hangSped ? p.health.hediffSet.GetFirstHediffOfDef(hangDef)?.Severity ?? 0f : 0f };
+
+            var v0 = Run1(vanilla, out bool inV);
+            t.Check(inV, "the patient lies in the vanilla hospital bed");
+            yield return span;
+            var v1 = Now(); bool stillV = p.CurrentBed() == vanilla;
+            var g0 = Run1(gen2, out bool inG);
+            t.Check(inG, "the patient lies in the Gen 2 herbal bed");
+            yield return span;
+            var g1 = Now(); bool stillG = p.CurrentBed() == gen2;
+            t.Check(stillV && stillG, "the patient stayed in bed through both phases (" + stillV + ", " + stillG + ")");
+
+            float aV = v0[0] - v1[0], aG = g0[0] - g1[0];
+            t.Check(aV > 0f && Mathf.Abs(aG - aV) <= 0.02f * aV + 1e-5f, "anaesthesia wears off exactly as fast as in a vanilla bed (" + aV.ToString("0.0000") + " vs " + aG.ToString("0.0000") + " per " + span + " ticks)" + (KitDetect.IsActive("juliusberger.rimward") ? " with RimWard" : ""));
+            float bV = v0[1] - v1[1], bG = g0[1] - g1[1];
+            float factor = HBG2Core.WoundFactor(gen2);
+            float vHeal = 12f + (T.Def("HospitalBed").building?.bed_healPerDay ?? 0f), gHeal = 12f + gen2.def.building.bed_healPerDay;
+            float want = factor * gHeal / vHeal, got = bV > 0 ? bG / bV : 0f;
+            t.Check(bV > 0f && Mathf.Abs(got - want) <= 0.15f * want, "bruise heals x" + got.ToString("0.00") + " against the vanilla bed (expected x" + want.ToString("0.00") + ": tier factor " + factor.ToString("0.0") + ", bed rates " + gHeal + "/" + vHeal + ")");
+            if (hangSped)
+            {
+                float hV = v0[2] - v1[2], hG = g0[2] - g1[2];
+                t.Check(hV > 0f && Mathf.Abs(hG / hV - factor) <= 0.15f * factor, "Hangover (an allowed recovery) is sped up x" + (hV > 0 ? hG / hV : 0f).ToString("0.00") + " (tier x" + factor.ToString("0.0") + ")");
+            }
+            else t.Note("Hangover is not a sped-up recovery here (def missing or denied): ratio check skipped");
+            T.Clean(p, vanilla, gen2);
+            keep.Restore();
+        }
+    }
+
+    // 8, 9, 12: inspect block, info card rows equal the settings, mode line, new-bed mode.
+    sealed class ReadoutSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.readout";
+        public override string Section => HBG2Settings.Beds;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var keep = new T.Keep(HBG2Settings.WoundKey(0), HBG2Settings.NewBedsMedical, HBG2Settings.InspectReadout, HBG2Settings.ShowCheats, HBG2Settings.CheatBed);
+            var wood = ThingDefOf.WoodLog;
+            var bed = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), wood, QualityCategory.Good);
+            if (bed == null) yield break;
+            var comp = bed.GetComp<CompHBG2Info>();
+            float q = HBG2Core.QualityMult(bed);
+            float w = HBG2Features.Wound(0) * q, inf = HBG2Features.Infection(0) * q;
+            string s = comp.CompInspectStringExtra() ?? "";
+            t.Check(s.Contains("HBG2.Inspect.Header".Translate(HBG2Core.TierLabel(bed.def)).ToString()), "inspect header names the tier");
+            t.Check(s.Contains("x" + w.ToString("0.0")) && s.Contains("x" + inf.ToString("0.0")), "inspect factors equal the settings x quality (x" + w.ToString("0.0") + ", x" + inf.ToString("0.0") + ")");
+            t.Check(q > 1f && s.Contains(q.ToString("0.00")), "good quality factor " + q.ToString("0.00") + " shown as included");
+            t.Check(bed.Medical && s.Contains("HBG2.Inspect.ModeMedical".Translate().ToString()), "a new single bed is a ward bed and says so");
+            bed.Medical = false;
+            t.Check((comp.CompInspectStringExtra() ?? "").Contains("HBG2.Inspect.ModePersonal".Translate().ToString()), "mode line follows the Medical button");
+            bed.Medical = true;
+
+            var p = T.NewPatient(t);
+            T.Add(p, T.Hd("Anesthetic"), 1f);
+            T.Add(p, DefDatabase<HediffDef>.GetNamed("Bruise"), 3f, T.Torso(p));
+            p.jobs.Notify_TuckedIntoBed(bed);
+            yield return 1;
+            t.Check((comp.CompInspectStringExtra() ?? "").Contains(p.LabelShortCap), "\"Healing now\" names the patient");
+
+            List<StatDrawEntry> Rows(StatRequest req) => ((CompProperties_HBG2Info)comp.props).SpecialDisplayStats(req).ToList();
+            var rows = Rows(StatRequest.For(bed));
+            t.Check(rows.Count == 3, "info card of a built bed: 3 rows (" + rows.Count + ")");
+            t.Check(rows.Any(r => r.ValueString == "x" + w.ToString("0.0")) && rows.Any(r => r.ValueString == "x" + inf.ToString("0.0")), "built card values equal the inspect values");
+            var unbuilt = Rows(StatRequest.For(bed.def, wood));
+            t.Check(unbuilt.Count == 3 && unbuilt.Any(r => r.ValueString == "x" + HBG2Features.Wound(0).ToString("0.0")), "card of the unbuilt bed shows the tier factor (x" + HBG2Features.Wound(0).ToString("0.0") + ")");
+            T.Set(HBG2Settings.WoundKey(0), 7.5f);
+            t.Check(Rows(StatRequest.For(bed.def, wood)).Any(r => r.ValueString == "x7.5"), "card follows a changed setting (x7.5)");
+            t.Check((comp.CompInspectStringExtra() ?? "").Contains("x" + (7.5f * q).ToString("0.0")), "inspect follows a changed setting");
+            T.Set(HBG2Settings.InspectReadout, false);
+            t.Check(comp.CompInspectStringExtra() == null && Rows(StatRequest.For(bed)).Count == 0, "readout off: no inspect block, no card rows");
+            T.Set(HBG2Settings.InspectReadout, true);
+            T.Set(HBG2Settings.ShowCheats, true); T.Set(HBG2Settings.CheatBed, true);
+            var cheatCard = Rows(StatRequest.For(T.Def("HBG2_CheatBed"), wood));
+            t.Check(cheatCard.Any(r => r.ValueString == "HBG2.Stat.On".Translate().ToString()), "miracle bed card: permanent cure On");
+
+            // 12: new-bed mode
+            var dbl = T.SpawnBed(t, T.Def("HBG2_BedHerbalDouble"), wood);
+            var royal = T.SpawnBed(t, T.Def("HBG2_BedHerbalRoyal"), wood);
+            var animal = T.SpawnBed(t, T.Def("HBG2_AnimalHerbal"), wood);
+            t.Check(dbl.Medical && !royal.Medical && animal.Medical, "defaults: double ward, royal personal, animal medical (" + dbl.Medical + ", " + royal.Medical + ", " + animal.Medical + ")");
+            T.Set(HBG2Settings.NewBedsMedical, false);
+            var single2 = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), wood);
+            t.Check(!single2.Medical && bed.Medical, "setting off: a new single starts personal, the older one stays a ward bed");
+            T.Clean(p, bed, dbl, royal, animal, single2);
+            keep.Restore();
+        }
+    }
+
+    // 10: descriptions without fixed numbers.
+    sealed class DescSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.desc";
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var rx = new System.Text.RegularExpressions.Regex(@"\d+(\.\d+)?\s*x\b|\bx\s*\d|~\s*\d|\d+\s*%");
+            var bad = HBG2Core.BedDefs.Where(d => rx.IsMatch(d.description ?? "")).Select(d => d.defName).ToList();
+            t.Check(HBG2Core.BedDefs.Count == 14, "14 Gen 2 bed defs (" + HBG2Core.BedDefs.Count + ")");
+            t.Check(bad.Count == 0, "no description carries a fixed healing number" + (bad.Count > 0 ? ": " + string.Join(", ", bad) : ""));
+            t.Check(HBG2Core.BedDefs.Where(d => d.GetModExtension<HBG2BedExtension>().isCheatBed).All(d => d.tradeability == Tradeability.None), "miracle beds are never tradeable");
+            yield return 1;
+        }
+    }
+
+    // 11: the first-bed letter, exactly once per game, never after a load or in a joined save with beds.
+    sealed class LetterSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.letter";
+        public override string Section => HBG2Settings.Beds;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            T.ClearAllBeds(t.Map);
+            HBG2SaveData.firstBedLetterShown = false;
+            int l0 = T.OurLetters();
+            var a = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), ThingDefOf.WoodLog);
+            yield return 1;
+            t.Check(T.OurLetters() == l0 + 1, "first Gen 2 bed: one letter");
+            var letter = Find.LetterStack.LettersListForReading.LastOrDefault(l => l.Label == "HBG2.Letter.Label".Translate().ToString()) as ChoiceLetter;
+            string key = "HBG2.Letter.Body.Medical" + (HBG2SaveData.UseButtonShown ? ".RimWard" : "");
+            t.Check(letter != null && letter.Text.ToString() == key.Translate(a.LabelCap).ToString(), "letter text matches the ward default (" + key + ")");
+            var b = T.SpawnBed(t, T.Def("HBG2_AnimalHerbal"), ThingDefOf.WoodLog);
+            yield return 1;
+            t.Check(T.OurLetters() == l0 + 1, "second bed: no second letter");
+            HBG2SaveData.firstBedLetterShown = false;
+            b.GetComp<CompHBG2Info>().PostSpawnSetup(true);
+            t.Check(T.OurLetters() == l0 + 1, "a bed respawning after a load raises no letter");
+            HBG2SaveData.OnGameReady(true);
+            t.Check(HBG2SaveData.firstBedLetterShown, "a save that joins with Gen 2 beds on a map counts as 'letter shown'");
+            var c = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), ThingDefOf.WoodLog);
+            yield return 1;
+            t.Check(T.OurLetters() == l0 + 1, "and building one there raises none");
+            T.Clean(a, b, c);
+            HBG2SaveData.firstBedLetterShown = true;
+        }
+    }
+
+    // 13, 14: Ideology sleep-accelerator link, Biotech birth bonus; present with the DLC, absent (and harmless) without.
+    sealed class DlcSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.dlc";
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var single = T.Def("HBG2_BedHerbal");
+            var links = single.GetCompProperties<CompProperties_AffectedByFacilities>()?.linkableFacilities ?? new List<ThingDef>();
+            var acc = T.Def("SleepAccelerator");
+            if (ModsConfig.IdeologyActive)
+            {
+                t.Check(acc != null && links.Contains(acc), "Ideology: Gen 2 beds list the sleep accelerator as linkable");
+                t.Check(HBG2Core.BedDefs.Where(d => d.building.bed_humanlike).All(d => d.GetCompProperties<CompProperties_AffectedByFacilities>().linkableFacilities.Contains(acc)), "every human Gen 2 bed links it");
+            }
+            else t.Check(acc == null && links.All(x => x != null), "no Ideology: no sleep accelerator, no empty link entry");
+            var stat = DefDatabase<StatDef>.GetNamedSilentFail("BirthRitualQualityOffset");
+            if (ModsConfig.BiotechActive)
+            {
+                float V(string n) => T.Def(n).statBases.FirstOrDefault(s => s.stat == stat)?.value ?? -1f;
+                t.Check(stat != null && V("HBG2_BedHerbal") == 2f && V("HBG2_BedRobotic") == 5f && V("HBG2_BedCyber") == 8f && V("HBG2_CheatBed") == 20f && V("HBG2_CheatBedDouble") == 20f,
+                    "Biotech: birth ritual quality 2 / 5 / 8, miracle beds 20");
+            }
+            else t.Check(stat == null && HBG2Core.BedDefs.All(d => d.statBases.All(s => s.stat != null)), "no Biotech: no birth stat and no broken stat entry");
+            yield return 1;
+        }
+    }
+
+    // 15: the note on the vanilla research project; vitals monitors stay reachable; off restores the text and the vanilla bed.
+    sealed class ResearchSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.research";
+        public override string Section => HBG2Settings.Beds;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var keep = new T.Keep(HBG2Settings.HideVanillaBed);
+            var proj = DefDatabase<ResearchProjectDef>.GetNamed("HospitalBed");
+            string note = "HBG2.ResearchNote".Translate().ToString();
+            T.Set(HBG2Settings.HideVanillaBed, true);
+            t.Check(proj.description.EndsWith(note), "project \"Hospital bed\" ends with the Gen 2 note");
+            var vitals = T.Def("VitalsMonitor");
+            t.Check(vitals?.researchPrerequisites?.Contains(proj) == true || DefDatabase<ResearchProjectDef>.AllDefs.Any(r => r.prerequisites?.Contains(proj) == true), "the project still leads on (vitals monitor)");
+            t.Check(!HBG2Features.MayBuild(T.Def("HospitalBed")), "vanilla bed not placeable while hidden");
+            T.Set(HBG2Settings.HideVanillaBed, false);
+            t.Check(!proj.description.Contains(note), "setting off: note gone");
+            t.Check(HBG2Features.MayBuild(T.Def("HospitalBed")), "setting off: the vanilla hospital bed can be built again");
+            T.Set(HBG2Settings.HideVanillaBed, true);
+            t.Check(proj.description.EndsWith(note) && proj.description.IndexOf(note) == proj.description.LastIndexOf(note), "back on: the note once, not twice");
+            keep.Restore();
+            yield return 1;
+        }
+    }
+
+    // 16: a map without Gen 2 beds pays nothing; with one, the scan runs.
+    sealed class PerfSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.perf";
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            T.ClearAllBeds(t.Map);
+            int s0 = HBG2_HealMapComponent.ScansWithBeds;
+            yield return 1200;
+            t.Check(!HBG2Core.MapHasGen2Bed(t.Map) && HBG2_HealMapComponent.ScansWithBeds == s0, "no Gen 2 bed: the scan returns at once (" + (HBG2_HealMapComponent.ScansWithBeds - s0) + " full scans)");
+            var bed = T.SpawnBed(t, T.Def("HBG2_AnimalHerbal"), ThingDefOf.WoodLog);
+            yield return 600;
+            t.Check(HBG2_HealMapComponent.ScansWithBeds > s0, "with a bed the scan runs (" + (HBG2_HealMapComponent.ScansWithBeds - s0) + ")");
+            T.Clean(bed);
+        }
+    }
+
+    // 17: infection clearing, permanent cure on/off, Luciferium cooperation; healing section off = vanilla.
+    sealed class HealSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.heal";
+        public override string Section => HBG2Settings.Healing;
+        public override int MaxTicks => 20000;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var keep = new T.Keep(HBG2Settings.HealPermanent, HBG2Settings.CooperateLuci, HBG2Settings.WoundKey(0));
+            var gen2 = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), ThingDefOf.WoodLog);
+            var vanilla = T.SpawnBed(t, T.Def("HospitalBed"), null);
+            if (gen2 == null || vanilla == null) yield break;
+            var anest = T.Hd("Anesthetic");
+
+            // infections: one patient per bed, same start
+            var pi = T.NewPatient(t); var pv = T.NewPatient(t);
+            foreach (var p in new[] { pi, pv }) { T.Add(p, anest, 1f); T.Add(p, HediffDefOf.WoundInfection, 0.5f, T.Torso(p)); }
+            pi.jobs.Notify_TuckedIntoBed(gen2); pv.jobs.Notify_TuckedIntoBed(vanilla);
+            yield return 2000;
+            float si = pi.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.WoundInfection)?.Severity ?? 0f;
+            float sv = pv.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.WoundInfection)?.Severity ?? 0f;
+            t.Check(si < sv - 0.02f, "wound infection falls faster in the Gen 2 bed (" + si.ToString("0.000") + " vs vanilla " + sv.ToString("0.000") + ")");
+            T.Clean(pv);
+
+            // permanent cure
+            var scarDef = HediffDefOf.Cut;
+            var scar = T.Add(pi, scarDef, 4f, T.Torso(pi));
+            var gp = scar.TryGetComp<HediffComp_GetsPermanent>();
+            if (gp != null) gp.IsPermanent = true;
+            t.Check(scar.IsPermanent(), "the test scar is permanent");
+            T.Set(HBG2Settings.WoundKey(0), 30f);
+            T.Set(HBG2Settings.HealPermanent, false);
+            float s0 = scar.Severity;
+            yield return 1600;
+            t.Check(!scar.ShouldRemove && Mathf.Approximately(scar.Severity, s0), "scar cure off: the scar stays");
+            T.Set(HBG2Settings.HealPermanent, true);
+            T.Set(HBG2Settings.CooperateLuci, true);
+            var luci = T.Add(pi, T.Hd("LuciferiumHigh"), 1f);
+            yield return 1600;
+            t.Check(pi.health.hediffSet.hediffs.Contains(scar) && Mathf.Abs(scar.Severity - s0) < 0.01f, "on Luciferium with cooperation: the bed leaves the scar to the drug");
+            T.Set(HBG2Settings.CooperateLuci, false);
+            yield return 1600;
+            t.Check(!pi.health.hediffSet.hediffs.Contains(scar) || scar.Severity < s0 - 0.1f, "cooperation off: the bed cures the scar (" + (pi.health.hediffSet.hediffs.Contains(scar) ? scar.Severity.ToString("0.00") : "gone") + ")");
+            if (luci != null && pi.health.hediffSet.hediffs.Contains(luci)) pi.health.RemoveHediff(luci);
+
+            // healing off: factor 1 and stats like the vanilla hospital bed
+            K().Current.SetSection(HBG2Settings.Healing, false); DefMutator.ApplyAll();
+            var imm = DefDatabase<StatDef>.GetNamed("ImmunityGainSpeedFactor");
+            float vImm = T.Def("HospitalBed").statBases.FirstOrDefault(s => s.stat == imm)?.value ?? imm.defaultBaseValue;
+            t.Check(HBG2Core.WoundFactor(gen2) == 1f && Mathf.Approximately(gen2.def.statBases.First(s => s.stat == imm).value, vImm), "Healing off: wound factor 1, immunity like the vanilla bed (" + vImm + ")");
+            K().Current.SetSection(HBG2Settings.Healing, true); DefMutator.ApplyAll();
+            t.Check(Mathf.Approximately(gen2.def.statBases.First(s => s.stat == imm).value, HBG2Features.Immunity(0)), "Healing on again: immunity from the setting");
+            T.Clean(pi, gen2, vanilla);
+            keep.Restore();
+            yield return 1;
+        }
+        static KitMod K() => T.K;
+    }
+
+    // Cheats: hidden until unlocked, costs and skill applied and restored exactly.
+    sealed class CheatsSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.cheats";
+        public override string Section => HBG2Settings.Cheats;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var keep = new T.Keep(HBG2Settings.ShowCheats, HBG2Settings.CostOneResource, HBG2Settings.SkillToOne, HBG2Settings.CostNormalBed);
+            var k = T.K;
+            var def = T.Def("HBG2_BedCyber");
+            int skill0 = def.constructionSkillPrerequisite, stuff0 = def.costStuffCount, list0 = def.costList?.Count ?? 0;
+            var frame = DefDatabase<ThingDef>.AllDefs.FirstOrDefault(d => d.entityDefToBuild == def && d.IsFrame);
+            T.Set(HBG2Settings.ShowCheats, false);
+            t.Check(!k.On(HBG2Settings.Cheats) && !KitSettingsPages(k).Contains("section:" + HBG2Settings.Cheats), "Cheats hidden until unlocked (no page, section unavailable)");
+            T.Set(HBG2Settings.ShowCheats, true);
+            t.Check(k.On(HBG2Settings.Cheats), "unlocked: the Cheats section is on");
+            T.Set(HBG2Settings.CostOneResource, true); T.Set(HBG2Settings.SkillToOne, true);
+            t.Check(def.costList == null && def.costStuffCount == 1, "one-resource cost applied");
+            t.Check(def.constructionSkillPrerequisite == 1 && (frame == null || frame.constructionSkillPrerequisite == 1), "skill 1 applied to the bed and its frame");
+            T.Set(HBG2Settings.CostOneResource, false); T.Set(HBG2Settings.CostNormalBed, true);
+            t.Check(def.costStuffCount == T.Def("Bed").costStuffCount, "vanilla-bed cost applied");
+            T.Set(HBG2Settings.ShowCheats, false);
+            t.Check(def.constructionSkillPrerequisite == skill0 && def.costStuffCount == stuff0 && (def.costList?.Count ?? 0) == list0 && (frame == null || frame.constructionSkillPrerequisite == skill0),
+                "hidden again: skill " + def.constructionSkillPrerequisite + " and costs back to the originals");
+            keep.Restore();
+            yield return 1;
+        }
+        static List<string> KitSettingsPages(KitMod k)
+        {
+            try
+            {
+                var t = AccessTools.TypeByName("JBFramework.KitSettingsWindow");
+                var m = AccessTools.Method(t, "BuildPages");
+                var pages = (System.Collections.IList)m.Invoke(null, new object[] { k, k.Template });
+                var ids = new List<string>();
+                foreach (var p in pages) ids.Add(Traverse.Create(p).Field("Id").GetValue<string>());
+                return ids;
+            }
+            catch { return new List<string>(); }
+        }
+    }
+
+    // 19: with RimWard (explicit run with RimWard as an extra mod).
+    sealed class RimWardSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.rimward";
+        public override bool ExplicitOnly => true;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            t.Check(KitDetect.IsActive("juliusberger.rimward"), "RimWard is loaded");
+            var def = T.Def("HBG2_BedHerbal");
+            int n = def.comps.Count(c => c.GetType().Name == "CompProperties_HospitalBed");
+            t.Check(n == 1, "RimWard's hospital-bed comp is on Gen 2 beds exactly once (" + n + ")");
+            var bed = T.SpawnBed(t, def, ThingDefOf.WoodLog);
+            if (bed == null) yield break;
+            yield return 1;
+            t.Check(bed.GetComp<CompHBG2Info>().CompGetGizmosExtra().Count() == 0, "Hospital Beds Gen 2 draws no bed button of its own");
+            var gizmos = bed.GetGizmos().OfType<Command>().Select(g => g.defaultLabel ?? "").ToList();
+            int hosp = gizmos.Count(g => g == "CommandBedSetAsHospitalLabel".Translate().ToString());
+            t.Check(hosp <= 1, "at most one RimWard hospital toggle (" + hosp + "): " + string.Join(", ", gizmos.Take(12)));
+            t.Check(HBG2SaveData.UseButtonShown == KitHearth.HearthHarbor, "letter names the Use button only together with Hearth & Harbor");
+            t.Check(bed.Medical == true && (bed.GetComp<CompHBG2Info>().CompInspectStringExtra() ?? "").Contains("HBG2.Inspect.ModeMedical".Translate().ToString()), "our mode line agrees with the bed (ward)");
+            T.Clean(bed);
+        }
+    }
+
+    // Save with all 14 beds: a test-build hook places one of each at the start of the saveload label "hbg2_withbeds"
+    // (jbmod saveload runs only kit.saveload), and logs how many came back after the load.
+    [StaticConstructorOnStartup]
+    static class WithBedsSeed
+    {
+        static WithBedsSeed()
+        {
+            string label = Environment.GetEnvironmentVariable("JB_TEST_OUT") ?? "";
+            if (!label.Contains("hbg2_withbeds")) return;
+            LongEventHandler.ExecuteWhenFinished(() => HBG2Features.K?.Log.Info("Test", "with-beds seed armed"));
+            seedArmed = true;
+        }
+        internal static bool seedArmed;
+    }
+
+    [HarmonyPatch(typeof(Game), nameof(Game.FinalizeInit))]
+    static class Patch_SeedBeds
+    {
+        static void Postfix()
+        {
+            if (!WithBedsSeed.seedArmed) return;
+            var map = Find.CurrentMap;
+            if (map == null) return;
+            int have = HBG2Core.BedDefs.Sum(d => map.listerThings.ThingsOfDef(d).Count);
+            if (have > 0) { Log.Message("[HBG2TEST] beds after load: " + have); return; }
+            int n = 0;
+            foreach (var d in HBG2Core.BedDefs)
+            {
+                if (!TestCells.TryFindFreeRect(map, 4, 4, out var r)) break;
+                var th = ThingMaker.MakeThing(d, d.MadeFromStuff ? (d.stuffCategories.Contains(StuffCategoryDefOf.Woody) ? ThingDefOf.WoodLog : ThingDefOf.Steel) : null);
+                th.SetFaction(Faction.OfPlayer);
+                GenSpawn.Spawn(th, r.CenterCell, map, Rot4.North); n++;
+            }
+            Log.Message("[HBG2TEST] beds placed before saving: " + n);
+        }
+    }
+}
+#endif

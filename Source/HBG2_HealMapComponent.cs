@@ -10,7 +10,9 @@ namespace HospitalBedsGen2
     //   1. Wound-infection clearing (severity pushed down, scaled by the bed's infection factor).
     //   2. The optional "Luciferium Edition" cure of permanent injuries / scars / chronic diseases,
     //      and (cheat bed only) missing-limb regrowth + clinical-death unlock.
-    // MapComponents are auto-instantiated by RimWorld; no def needed.
+    // MapComponents are auto-instantiated by RimWorld; no def needed. It holds no saved state and is kept out of saves
+    // (Patch_MapSaveWithoutHealComponent), so a save without Gen 2 beds loads cleanly after the mod is removed. The class name stays:
+    // saves of 1.x contain it.
     public class HBG2_HealMapComponent : MapComponent
     {
         private const int ScanInterval = 200;                  // ticks between scans
@@ -26,11 +28,16 @@ namespace HospitalBedsGen2
         private readonly Dictionary<Pawn, int> permCountdown = new Dictionary<Pawn, int>();
         private readonly List<Pawn> pruneBuffer = new List<Pawn>();
 
+        // Scans that passed the "map has Gen 2 beds" early-out (diagnosis and the perf test).
+        public static int ScansWithBeds;
+
         public HBG2_HealMapComponent(Map map) : base(map) { }
 
         public override void MapComponentTick()
         {
             if (!map.IsHashIntervalTick(ScanInterval)) return;
+            // Healing switched off: Gen 2 beds heal like vanilla hospital beds, the scan has nothing to do.
+            if (!HBG2Features.HealingOn) { if (permCountdown.Count > 0) permCountdown.Clear(); return; }
 
             // Periodically drop stale countdown entries for pawns that left / died.
             // (2400 is a multiple of ScanInterval so the nested hash-interval actually fires.)
@@ -51,6 +58,7 @@ namespace HospitalBedsGen2
                 if (permCountdown.Count > 0) permCountdown.Clear();
                 return;
             }
+            ScansWithBeds++;
 
             var pawns = map.mapPawns.AllPawnsSpawned;
             for (int i = 0; i < pawns.Count; i++)
@@ -63,9 +71,8 @@ namespace HospitalBedsGen2
 
                 HandleInfections(pawn, bed);
 
-                bool cheatBed = HBG2Core.IsCheatBed(bed);
-                var s = HBG2Mod.Settings;
-                bool luciOn = cheatBed || (s != null && s.HealPermanentActive);
+                bool cheatBed = HBG2Core.IsCheatBed(bed) && HBG2Features.MiracleWorks;
+                bool luciOn = cheatBed || HBG2Features.IsOn(HBG2Area.PermanentCure);
                 if (luciOn)
                 {
                     HandlePermanent(pawn, bed, cheatBed);
@@ -118,8 +125,7 @@ namespace HospitalBedsGen2
             //     leave the scar/chronic curing to that system (no double-heal). The serious-condition drain in
             //     (A) still runs — those systems don't cure fractures/stroke/paralysis. The cheat bed ignores
             //     cooperation (it is meant to out-heal everything).
-            var s = HBG2Mod.Settings;
-            bool defer = !cheatBed && s != null && s.cooperateWithExternalLuci
+            bool defer = !cheatBed && HBG2Features.Bool(HBG2Settings.CooperateLuci)
                          && HBG2Core.ExternalPermanentHealerActive(pawn);
             if (!defer)
             {

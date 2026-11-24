@@ -1,40 +1,116 @@
 using System.Collections.Generic;
 using HarmonyLib;
+using JBFramework;
 using RimWorld;
 using Verse;
 
 namespace HospitalBedsGen2
 {
-    // Applies the player-configured stat values to the bed defs, and the cost/skill cheats,
-    // keeping a snapshot of originals so the cheats can be toggled back off.
+    // Applies the settings to the bed defs through the framework's reversible def edits (KitDefEdits: one shared ledger, so another
+    // mod's edit of the same field is never undone). Groups: "healing" (stats), "beds" (new-bed mode), "cheats" (costs, skill),
+    // "groups" (build-menu dropdowns), "research" (the note on the vanilla project). Visibility of beds is NOT a def edit any more:
+    // PlaceWorker_HBG2Gate hides them, so no architect category is rebuilt except when the grouping itself changes.
     public static class DefMutator
     {
-        private static bool captured;
-        private static readonly Dictionary<string, List<ThingDefCountClass>> origCostList = new Dictionary<string, List<ThingDefCountClass>>();
-        private static readonly Dictionary<string, int> origStuffCount = new Dictionary<string, int>();
-        private static readonly Dictionary<string, int> origSkill = new Dictionary<string, int>();
-        private static readonly Dictionary<string, bool> origMedical = new Dictionary<string, bool>();
-        private static readonly Dictionary<string, DesignatorDropdownGroupDef> origDropdown = new Dictionary<string, DesignatorDropdownGroupDef>();
-        private static string origHospitalBedResearchDesc;
-
-        // Each bed's auto-generated Blueprint/Frame ThingDefs. RimWorld copies constructionSkillPrerequisite
-        // into these at load, and the construction-skill check reads the FRAME's copy — so changing only the
-        // building def at runtime never lowers the requirement. We must update these in lockstep.
-        private static readonly Dictionary<string, List<ThingDef>> buildAuxByBed = new Dictionary<string, List<ThingDef>>();
-
-        private static StatDef immunityStat;
-        private static StatDef surgeryStat;
-        private static StatDef tendStat;
-
-        // Snapshot of the vanilla HospitalBed's build-menu category so the "disable it" toggle is reversible.
-        private static DesignationCategoryDef origHospitalBedCat;
-        private static bool hospitalBedCaptured;
+        private static StatDef immunityStat, surgeryStat, tendStat;
+        private static bool? groupsApplied;          // what the architect currently shows (null = startup state from XML)
+        private static string researchNoteApplied;   // description we last set, to avoid churning the ledger
 
         private static void ResolveStats()
         {
             if (immunityStat == null) immunityStat = DefDatabase<StatDef>.GetNamedSilentFail("ImmunityGainSpeedFactor");
             if (surgeryStat == null) surgeryStat = DefDatabase<StatDef>.GetNamedSilentFail("SurgerySuccessChanceFactor");
             if (tendStat == null) tendStat = DefDatabase<StatDef>.GetNamedSilentFail("MedicalTendQualityOffset");
+        }
+
+        // Stat value a Gen 2 bed has while its tier does not heal (healing off): that of the vanilla hospital bed (or the stat default).
+        private static float VanillaStat(StatDef stat)
+        {
+            var hb = DefDatabase<ThingDef>.GetNamedSilentFail("HospitalBed");
+            if (hb?.statBases != null)
+                foreach (var s in hb.statBases) if (s.stat == stat) return s.value;
+            return stat.defaultBaseValue;
+        }
+
+        public static void ApplyAll()
+        {
+            var k = HBG2Features.K;
+            if (k == null || k.Blocked) return;
+            k.Run(KitMod.Core, "DefMutator.ApplyAll", () =>
+            {
+                ResolveStats();
+                var ed = KitDefEdits.For(k);
+                ApplyStats(ed);
+                ApplyNewBedMode(ed);
+                ApplyCheats(ed);
+                ApplyResearchNote(ed);
+                ApplyBuildMenuGroups(ed, HBG2Features.IsOn(HBG2Area.BuildMenuGroups));
+            });
+        }
+
+        private static void ApplyStats(KitDefEdits ed)
+        {
+            foreach (var def in HBG2Core.BedDefs)
+            {
+                int idx = HBG2Core.IndexOf(def);
+                bool active = HBG2Features.TierActive(idx);
+                if (immunityStat != null) ed.SetStat(def, immunityStat, active ? HBG2Features.Immunity(idx) : VanillaStat(immunityStat), "healing");
+                if (surgeryStat != null) ed.SetStat(def, surgeryStat, active ? HBG2Features.Surgery(idx) : VanillaStat(surgeryStat), "healing");
+                if (tendStat != null) ed.SetStat(def, tendStat, active ? HBG2Features.Tend(idx) : VanillaStat(tendStat), "healing");
+            }
+        }
+
+        // New single/double beds start medical (default) or personal. Royal, animal and miracle beds keep their XML default.
+        // Vanilla applies bed_defaultMedical once when a bed first spawns, so existing beds never change.
+        private static void ApplyNewBedMode(KitDefEdits ed)
+        {
+            bool medical = HBG2Features.IsOn(HBG2Area.NewBedsMedical);
+            foreach (var def in HBG2Core.BedDefs)
+            {
+                var ext = def.GetModExtension<HBG2BedExtension>();
+                if (def.building == null || ext == null || ext.isCheatBed) continue;
+                if (ext.form != HBG2Form.Single && ext.form != HBG2Form.Double) continue;
+                if (def.building.bed_defaultMedical != medical) ed.Set(def, "building.bed_defaultMedical", medical, "beds");
+            }
+        }
+
+        private static void ApplyCheats(KitDefEdits ed)
+        {
+            bool on = HBG2Features.CheatsOn;
+            bool skill = on && HBG2Features.Bool(HBG2Settings.SkillToOne);
+            bool one = on && HBG2Features.Bool(HBG2Settings.CostOneResource);
+            bool normal = on && !one && HBG2Features.Bool(HBG2Settings.CostNormalBed);
+            ed.Restore("cheats");
+            if (!skill && !one && !normal) return;
+            foreach (var def in HBG2Core.BedDefs)
+            {
+                var ext = def.GetModExtension<HBG2BedExtension>();
+                if (ext == null) continue;
+                if (skill) ed.SetConstructionSkill(def, 1, "cheats");
+                if (one)
+                {
+                    ed.Set(def, "costList", null, "cheats");
+                    if (def.costStuffCount > 0) ed.Set(def, "costStuffCount", 1, "cheats");
+                }
+                else if (normal && !ext.isCheatBed)
+                {
+                    var vanilla = DefDatabase<ThingDef>.GetNamedSilentFail(VanillaBedFor(ext.form));
+                    if (vanilla == null) continue;
+                    ed.Set(def, "costStuffCount", vanilla.costStuffCount, "cheats");
+                    ed.Set(def, "costList", Clone(vanilla.costList), "cheats");
+                }
+            }
+        }
+
+        private static string VanillaBedFor(HBG2Form form)
+        {
+            switch (form)
+            {
+                case HBG2Form.Double: return "DoubleBed";
+                case HBG2Form.Royal: return "RoyalBed";
+                case HBG2Form.Animal: return "AnimalBed";
+                default: return "Bed";
+            }
         }
 
         private static List<ThingDefCountClass> Clone(List<ThingDefCountClass> src)
@@ -45,123 +121,38 @@ namespace HospitalBedsGen2
             return o;
         }
 
-        private static void CaptureOriginals()
+        // The vanilla research project "Hospital bed" is NOT dead: it is a prerequisite of "Vitals monitor", which our beds link to.
+        // It stays; while the vanilla bed is hidden its description says why.
+        private static void ApplyResearchNote(KitDefEdits ed)
         {
-            if (captured) return;
-            foreach (var d in HBG2Core.BedDefs)
+            var proj = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("HospitalBed");
+            if (proj == null) return;
+            bool hidden = !HBG2Features.MayBuild(DefDatabase<ThingDef>.GetNamedSilentFail("HospitalBed"));
+            if (!hidden)
             {
-                origCostList[d.defName] = Clone(d.costList);
-                origStuffCount[d.defName] = d.costStuffCount;
-                origSkill[d.defName] = d.constructionSkillPrerequisite;
-                if (d.building != null) origMedical[d.defName] = d.building.bed_defaultMedical;
-                origDropdown[d.defName] = d.designatorDropdown;
+                if (researchNoteApplied != null) { ed.Restore("research"); researchNoteApplied = null; }
+                return;
             }
-
-            // Map each bed to its generated Blueprint/Frame defs (those whose entityDefToBuild is the bed),
-            // so the construction-skill cheat can update them too (see buildAuxByBed comment).
-            var bedSet = new HashSet<ThingDef>(HBG2Core.BedDefs);
-            foreach (var td in DefDatabase<ThingDef>.AllDefsListForReading)
-            {
-                if (td.entityDefToBuild is ThingDef bed && bedSet.Contains(bed))
-                {
-                    if (!buildAuxByBed.TryGetValue(bed.defName, out var list))
-                    {
-                        list = new List<ThingDef>();
-                        buildAuxByBed[bed.defName] = list;
-                    }
-                    list.Add(td);
-                }
-            }
-
-            captured = true;
+            if (researchNoteApplied != null && proj.description == researchNoteApplied) return;
+            if (researchNoteApplied != null) ed.Restore("research");
+            string text = (proj.description ?? "") + "\n\n" + "HBG2.ResearchNote".Translate();
+            ed.Set(proj, "description", text, "research");
+            researchNoteApplied = text;
         }
 
-        public static void ApplyAll()
+        // Build-menu dropdown groups on/off. Off puts the beds back as flat buttons (designatorDropdown = null). Only this change
+        // rebuilds an architect category (the ones holding our beds), because rebuilding forgets the material picked on its buttons.
+        private static void ApplyBuildMenuGroups(KitDefEdits ed, bool on)
         {
-            var s = HBG2Mod.Settings;
-            if (s == null) return;
-            ResolveStats();
-            CaptureOriginals();
-
-            foreach (var def in HBG2Core.BedDefs)
-            {
-                var ext = def.GetModExtension<HBG2BedExtension>();
-                if (ext == null) continue;
-                int idx = HBG2Settings.IndexForTier(ext.tier);
-
-                // --- Healing stats driven from the per-tier sliders ---
-                // (bed_healPerDay stays at the XML baseline of 10 — the Heal prefix is the sole wound multiplier.)
-                if (immunityStat != null) def.SetStatBaseValue(immunityStat, s.immunity[idx]);
-                if (surgeryStat != null) def.SetStatBaseValue(surgeryStat, s.surgery[idx]);
-                if (tendStat != null) def.SetStatBaseValue(tendStat, s.tend[idx]);
-
-                // --- Ownable (non-medical) tier beds so scarred colonists can be assigned to heal overnight ---
-                // Only the single/double human tier beds are toggled; Royal beds are already ownable, and the
-                // cheat/animal beds keep their XML default. bed_canBeMedical stays true so the player can still
-                // flip any individual bed to Medical for a ward.
-                if (def.building != null && origMedical.TryGetValue(def.defName, out bool origMed))
-                {
-                    bool tierSingleOrDouble = ext.form == HBG2Form.Single || ext.form == HBG2Form.Double;
-                    // New single/double beds start medical (default) or personal; existing beds are not touched,
-                    // vanilla applies bed_defaultMedical once when a bed is first spawned.
-                    def.building.bed_defaultMedical =
-                        tierSingleOrDouble ? HBG2Features.IsOn(HBG2Area.NewBedsMedical) : origMed;
-                }
-
-                // --- Restore costs/skill to original, then re-apply cheats on top ---
-                def.costList = Clone(origCostList[def.defName]);
-                def.costStuffCount = origStuffCount[def.defName];
-                def.constructionSkillPrerequisite = origSkill[def.defName];
-
-                bool cheatsOn = s.enableCheats;
-                if (cheatsOn && s.skillToOne)
-                {
-                    def.constructionSkillPrerequisite = 1;
-                }
-
-                // Propagate the final skill requirement to the bed's Blueprint/Frame defs — that's what the
-                // construction-skill check actually reads (the building def's value alone does nothing here).
-                if (buildAuxByBed.TryGetValue(def.defName, out var auxDefs))
-                {
-                    for (int i = 0; i < auxDefs.Count; i++)
-                    {
-                        auxDefs[i].constructionSkillPrerequisite = def.constructionSkillPrerequisite;
-                    }
-                }
-
-                if (cheatsOn && s.costOneResource)
-                {
-                    def.costList = null;
-                    if (def.costStuffCount > 0) def.costStuffCount = 1;
-                }
-                else if (cheatsOn && s.costNormalBed && !ext.isCheatBed)
-                {
-                    // The cheat bed always stays at its 1-resource cost.
-                    ApplyVanillaBedCost(def, ext.form);
-                }
-            }
-
-            ToggleCheatBed(s.enableCheats && s.enableCheatBed);
-            ApplyVanillaHospitalBed(s.disableVanillaHospitalBed);
-            ApplyHospitalBedResearchNote(s.disableVanillaHospitalBed);
-            ApplyBuildMenuGroups(HBG2Features.IsOn(HBG2Area.BuildMenuGroups));
-        }
-
-        // Build-menu dropdown groups on/off. Off puts the beds back as flat buttons (designatorDropdown = null).
-        // Only touches the architect when something actually changes, because rebuilding a category
-        // forgets the material the player picked on its buttons.
-        private static void ApplyBuildMenuGroups(bool on)
-        {
+            if (groupsApplied == on) return;
+            bool startup = groupsApplied == null;
+            groupsApplied = on;
+            if (startup && on) return;                 // XML already has the groups
             var touched = new HashSet<DesignationCategoryDef>();
-            foreach (var def in HBG2Core.BedDefs)
-            {
-                if (!origDropdown.TryGetValue(def.defName, out var orig)) continue;
-                DesignatorDropdownGroupDef target = on ? orig : null;
-                if (def.designatorDropdown == target) continue;
-                def.designatorDropdown = target;
-                if (def.designationCategory != null) touched.Add(def.designationCategory);
-            }
-            if (touched.Count > 0) RefreshArchitect(touched);
+            if (on) ed.Restore("groups");
+            else foreach (var def in HBG2Core.BedDefs) if (def.designatorDropdown != null) ed.Set(def, "designatorDropdown", null, "groups");
+            foreach (var def in HBG2Core.BedDefs) if (def.designationCategory != null) touched.Add(def.designationCategory);
+            RefreshArchitect(touched);
         }
 
         // Rebuild the given categories and the cached architect tab so a change shows up mid-game.
@@ -170,100 +161,13 @@ namespace HospitalBedsGen2
             try
             {
                 foreach (var cat in categories) cat?.ResolveReferences();
-                var arch = MainButtonDefOf.Architect.TabWindow as MainTabWindow_Architect;
-                if (arch != null)
-                {
-                    AccessTools.Method(typeof(MainTabWindow_Architect), "CacheDesPanels")?.Invoke(arch, null);
-                }
+                var arch = MainButtonDefOf.Architect?.TabWindow as MainTabWindow_Architect;
+                if (arch != null) AccessTools.Method(typeof(MainTabWindow_Architect), "CacheDesPanels")?.Invoke(arch, null);
             }
             catch (System.Exception e)
             {
-                Log.Warning("[HospitalBedsGen2] Could not refresh the build menu: " + e.Message);
+                HBG2Features.K?.Log.Warn("Beds", "Could not refresh the build menu: " + e.Message);
             }
-        }
-
-        // The vanilla research project "Hospital bed" is NOT dead: it is a prerequisite of "Vitals monitor",
-        // which our beds link to. It stays visible; while the vanilla bed is hidden its description says so.
-        private static void ApplyHospitalBedResearchNote(bool vanillaHidden)
-        {
-            var proj = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("HospitalBed");
-            if (proj == null) return;
-            if (origHospitalBedResearchDesc == null) origHospitalBedResearchDesc = proj.description ?? "";
-            proj.description = vanillaHidden
-                ? origHospitalBedResearchDesc + "\n\n" + "HBG2.ResearchNote".Translate()
-                : origHospitalBedResearchDesc;
-        }
-
-        // Remove (or restore) the base-game HospitalBed from the build menu. The Gen 2 beds replace it; this is
-        // on by default. Snapshots the original designationCategory so toggling the setting back off restores it.
-        private static void ApplyVanillaHospitalBed(bool disable)
-        {
-            var hb = DefDatabase<ThingDef>.GetNamedSilentFail("HospitalBed");
-            if (hb == null) return;
-
-            if (!hospitalBedCaptured) { origHospitalBedCat = hb.designationCategory; hospitalBedCaptured = true; }
-
-            DesignationCategoryDef target = disable ? null : origHospitalBedCat;
-            if (hb.designationCategory == target) return;
-
-            DesignationCategoryDef old = hb.designationCategory;
-            hb.designationCategory = target;
-            try
-            {
-                old?.ResolveReferences();
-                target?.ResolveReferences();
-
-                var arch = MainButtonDefOf.Architect.TabWindow as MainTabWindow_Architect;
-                if (arch != null)
-                {
-                    AccessTools.Method(typeof(MainTabWindow_Architect), "CacheDesPanels")?.Invoke(arch, null);
-                }
-            }
-            catch (System.Exception e)
-            {
-                Log.Warning("[HospitalBedsGen2] Could not toggle the vanilla hospital bed: " + e.Message);
-            }
-        }
-
-        // The cheat beds (single + royal double) are only buildable when enabled; add/remove them from the menu.
-        private static readonly string[] CheatBedDefNames = { "HBG2_CheatBed", "HBG2_CheatBedDouble" };
-
-        private static void ToggleCheatBed(bool on)
-        {
-            DesignationCategoryDef target = on ? DefDatabase<DesignationCategoryDef>.GetNamedSilentFail("Furniture") : null;
-            bool changed = false;
-            var touched = new HashSet<DesignationCategoryDef>();
-
-            foreach (var name in CheatBedDefNames)
-            {
-                var cheat = DefDatabase<ThingDef>.GetNamedSilentFail(name);
-                if (cheat == null || cheat.designationCategory == target) continue;
-                if (cheat.designationCategory != null) touched.Add(cheat.designationCategory);
-                cheat.designationCategory = target;
-                if (target != null) touched.Add(target);
-                changed = true;
-            }
-            if (!changed) return;
-
-            RefreshArchitect(touched);
-        }
-
-        private static void ApplyVanillaBedCost(ThingDef def, HBG2Form form)
-        {
-            string vanillaName;
-            switch (form)
-            {
-                case HBG2Form.Double: vanillaName = "DoubleBed"; break;
-                case HBG2Form.Royal: vanillaName = "RoyalBed"; break;
-                case HBG2Form.Animal: vanillaName = "AnimalBed"; break;
-                default: vanillaName = "Bed"; break; // Single + Cheat fall back to the basic bed
-            }
-
-            var vanilla = DefDatabase<ThingDef>.GetNamedSilentFail(vanillaName);
-            if (vanilla == null) return;
-
-            def.costStuffCount = vanilla.costStuffCount;
-            def.costList = Clone(vanilla.costList);
         }
     }
 }

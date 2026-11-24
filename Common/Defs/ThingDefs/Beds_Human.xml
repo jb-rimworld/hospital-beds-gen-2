@@ -4,6 +4,10 @@
   <!--============================ Shared bases ============================-->
 
   <ThingDef Name="HBG2_HumanBedBase" ParentName="BedWithQualityBase" Abstract="True">
+    <!-- Hides the bed from the build menu while its area is off (no architect rebuild). -->
+    <placeWorkers>
+      <li>HospitalBedsGen2.PlaceWorker_HBG2Gate</li>
+    </placeWorkers>
     <thingClass>Building_Bed</thingClass>
     <tickerType>Never</tickerType>
     <fillPercent>0.4</fillPercent>

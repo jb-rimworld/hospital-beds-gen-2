@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
 
-  <!-- The ultimate cheat bed. Hidden from the build menu unless enabled in the mod settings
-       (DefMutator toggles its designationCategory). Buildable from a single resource and heals
+  <!-- The ultimate cheat bed. Hidden from the build menu unless the Cheats section and the miracle bed are on
+       (PlaceWorker_HBG2Gate). Never tradeable, so it cannot reach traders, quests or rewards. Buildable from a single resource and heals
        absolutely everything: wounds, infections, diseases, permanent injuries, scars, lost limbs. -->
   <ThingDef ParentName="HBG2_HumanBedBase">
     <defName>HBG2_CheatBed</defName>
@@ -41,6 +41,7 @@
     </building>
     <constructionSkillPrerequisite>0</constructionSkillPrerequisite>
     <techLevel>Archotech</techLevel>
+    <tradeability>None</tradeability>
     <designationCategory>Furniture</designationCategory>
     <!-- CompProperties_AffectedByFacilities is inherited from HBG2_HumanBedBase; only add the glow here. -->
     <comps>
@@ -61,7 +62,7 @@
   <!-- Double variant of the cheat bed. Two-person, defaults to NON-medical and is whitelisted into every
        noble bedroom requirement (Patches\RoyalBedRecognition.xml), so it automatically counts as a royal
        bed for any title under vanilla Royalty AND VFE Empire. Same all-healing cheat behaviour. Hidden from
-       the build menu unless cheats are enabled (DefMutator toggles its designationCategory alongside the single). -->
+       the build menu unless cheats are enabled (PlaceWorker_HBG2Gate, like the single). -->
   <ThingDef ParentName="HBG2_HumanBedBase">
     <defName>HBG2_CheatBedDouble</defName>
     <designatorDropdown>HBG2_Group_Royal</designatorDropdown>
@@ -100,6 +101,7 @@
     </building>
     <constructionSkillPrerequisite>0</constructionSkillPrerequisite>
     <techLevel>Archotech</techLevel>
+    <tradeability>None</tradeability>
     <designationCategory>Furniture</designationCategory>
     <comps>
       <li Class="CompProperties_Glower">

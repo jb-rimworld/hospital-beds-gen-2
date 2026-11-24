@@ -5,6 +5,10 @@
        healing factors (tier 1/2/3), just sized and priced for animals. -->
 
   <ThingDef Name="HBG2_AnimalBedBase" ParentName="FurnitureWithQualityBase" Abstract="True">
+    <!-- Hides the bed from the build menu while its area is off (no architect rebuild). -->
+    <placeWorkers>
+      <li>HospitalBedsGen2.PlaceWorker_HBG2Gate</li>
+    </placeWorkers>
     <thingClass>Building_Bed</thingClass>
     <tickerType>Never</tickerType>
     <fillPercent>0.25</fillPercent>

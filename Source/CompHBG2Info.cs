@@ -39,7 +39,7 @@ namespace HospitalBedsGen2
             float wound = HBG2Core.WoundFactor(def, quality);
             float infection = HBG2Core.InfectionFactor(def, quality);
             bool cheat = def.GetModExtension<HBG2BedExtension>()?.isCheatBed == true;
-            bool permanent = cheat || HBG2Features.IsOn(HBG2Area.PermanentCure);
+            bool permanent = cheat ? HBG2Features.HealingOn && HBG2Features.MiracleWorks : HBG2Features.IsOn(HBG2Area.PermanentCure);
 
             yield return new StatDrawEntry(StatCategoryDefOf.Building,
                 "HBG2.Stat.Wound".Translate(), "x" + wound.ToString("0.0"),
@@ -61,7 +61,7 @@ namespace HospitalBedsGen2
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
             base.PostSpawnSetup(respawningAfterLoad);
-            if (!respawningAfterLoad && Bed != null) HBG2_GameComponent.NotifyBedBuilt(Bed);
+            if (!respawningAfterLoad && Bed != null) HBG2SaveData.NotifyBedBuilt(Bed);
         }
 
         public override string CompInspectStringExtra()

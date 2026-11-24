@@ -217,7 +217,8 @@ namespace HospitalBedsGen2
             return false;
         }
 
-        public static HBG2Settings S => HBG2Mod.Settings;
+        // Touching any member runs the static constructor; called from OnDefsLoaded so the order is explicit.
+        public static void EnsureInit() { }
 
         // True when a map holds at least one Gen 2 bed (O(1) per def through ListerThings). Used as the
         // early-out of the periodic scan, so a colony without our beds pays almost nothing.
@@ -263,33 +264,35 @@ namespace HospitalBedsGen2
             return ext != null ? ext.tier : 1;
         }
 
-        // Effective, quality-scaled wound-heal multiplier for a bed.
+        public static int IndexOf(ThingDef def) => HBG2Settings.IndexForTier(TierOf(def));
+
+        // Effective, quality-scaled wound-heal multiplier for a bed (1 while healing is off).
         public static float WoundFactor(Building_Bed bed)
         {
-            if (S == null || bed == null) return 1f;
-            int idx = HBG2Settings.IndexForTier(TierOf(bed.def));
-            return S.wound[idx] * QualityMult(bed);
+            if (bed == null) return 1f;
+            return WoundFactor(bed.def, QualityMult(bed));
         }
 
-        // Effective, quality-scaled wound-infection multiplier for a bed.
+        // Effective, quality-scaled wound-infection multiplier for a bed (1 while healing is off).
         public static float InfectionFactor(Building_Bed bed)
         {
-            if (S == null || bed == null) return 1f;
-            int idx = HBG2Settings.IndexForTier(TierOf(bed.def));
-            return S.infection[idx] * QualityMult(bed);
+            if (bed == null) return 1f;
+            return InfectionFactor(bed.def, QualityMult(bed));
         }
 
         // Same factors for a ThingDef plus an explicit quality multiplier (info card of an unbuilt bed).
         public static float WoundFactor(ThingDef def, float qualityMult)
         {
-            if (S == null || def == null) return 1f;
-            return S.wound[HBG2Settings.IndexForTier(TierOf(def))] * qualityMult;
+            if (def == null) return 1f;
+            int idx = IndexOf(def);
+            return HBG2Features.TierActive(idx) ? HBG2Features.Wound(idx) * qualityMult : 1f;
         }
 
         public static float InfectionFactor(ThingDef def, float qualityMult)
         {
-            if (S == null || def == null) return 1f;
-            return S.infection[HBG2Settings.IndexForTier(TierOf(def))] * qualityMult;
+            if (def == null) return 1f;
+            int idx = IndexOf(def);
+            return HBG2Features.TierActive(idx) ? HBG2Features.Infection(idx) * qualityMult : 1f;
         }
 
         public static bool IsCheatBed(Building_Bed bed)
