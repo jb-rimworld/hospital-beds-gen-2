@@ -137,15 +137,17 @@ namespace HospitalBedsGen2.Tests
                 t.Check(drops.Count(d => d.Elements.Any(e => (e as Designator_Build)?.PlacingDef?.defName == h)) == 1, "exactly one group holds " + h);
             int elems = drops.Sum(d => d.Elements.Count);
             t.Check(elems == 14, "the groups hold all 14 beds (" + elems + ")");
+            var wrong = new List<string>(); int seen = 0;
             foreach (var d in drops)
                 foreach (var e in d.Elements.OfType<Designator_Build>())
                 {
                     var def = (ThingDef)e.PlacingDef;
                     bool cheat = def.GetModExtension<HBG2BedExtension>().isCheatBed;
                     bool want = !cheat && def.IsResearchFinished;
-                    if (e.Visible != want) t.Check(false, def.defName + " visible " + e.Visible + ", expected " + want + " (research " + def.IsResearchFinished + ")");
+                    seen++;
+                    if (e.Visible != want) wrong.Add(def.defName + " visible " + e.Visible + ", expected " + want + " (research " + def.IsResearchFinished + ")");
                 }
-            t.Check(true, "every flyout entry is visible exactly when researched; miracle beds hidden while cheats are off");
+            t.Check(seen == 14 && wrong.Count == 0, "every flyout entry (" + seen + ") is visible exactly when researched; miracle beds hidden while cheats are off" + (wrong.Count > 0 ? ": " + string.Join("; ", wrong) : ""));
             var hb = T.FurnitureDesignators().SelectMany(d => d is Designator_Dropdown dd ? dd.Elements : new List<Designator> { d }).OfType<Designator_Build>().FirstOrDefault(b => b.PlacingDef?.defName == "HospitalBed");
             t.Check(hb != null && !hb.Visible, "vanilla hospital bed is hidden (designator kept, gate says no)");
 
@@ -428,7 +430,98 @@ namespace HospitalBedsGen2.Tests
             yield return 1;
             t.Check(T.OurLetters() == l0 + 1, "and building one there raises none");
             T.Clean(a, b, c);
+
+            // The text explains how single and double beds start, whatever the first bed is (review finding 3).
+            string Body(bool medical, Thing bed) => ("HBG2.Letter.Body." + (medical ? "Medical" : "Personal") + (HBG2SaveData.UseButtonShown ? ".RimWard" : "")).Translate(bed.LabelCap).ToString();
+            ChoiceLetter Last() => Find.LetterStack.LettersListForReading.LastOrDefault(l => l.Label == "HBG2.Letter.Label".Translate().ToString()) as ChoiceLetter;
+            var keep = new T.Keep(HBG2Settings.NewBedsMedical);
+            foreach (var (defName, setting) in new[] { ("HBG2_BedHerbalRoyal", true), ("HBG2_AnimalHerbal", true), ("HBG2_AnimalHerbal", false), ("HBG2_BedHerbalRoyal", false) })
+            {
+                T.Set(HBG2Settings.NewBedsMedical, setting);
+                T.ClearAllBeds(t.Map);
+                HBG2SaveData.firstBedLetterShown = false;
+                int before = T.OurLetters();
+                var first = T.SpawnBed(t, T.Def(defName), ThingDefOf.WoodLog);
+                yield return 1;
+                var l = Last();
+                t.Check(T.OurLetters() == before + 1 && l != null && l.Text.ToString() == Body(setting, first),
+                    "first bed " + defName + " with ward default " + setting + ": letter says singles start " + (setting ? "as ward beds" : "personal"));
+                T.Clean(first);
+            }
+            keep.Restore();
             HBG2SaveData.firstBedLetterShown = true;
+        }
+    }
+
+    // Review finding 2: a moved Gen 2 bed keeps its mode and owners (vanilla re-applies the def default on reinstall).
+    sealed class MoveSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.move";
+        public override string Section => HBG2Settings.Beds;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var keep = new T.Keep(HBG2Settings.NewBedsMedical);
+            var map = t.Map;
+            var wood = ThingDefOf.WoodLog;
+            foreach (bool setting in new[] { true, false })
+            {
+                T.Set(HBG2Settings.NewBedsMedical, setting);
+                foreach (bool wasMedical in new[] { false, true })
+                {
+                    var bed = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), wood);
+                    if (bed == null) yield break;
+                    t.Check(bed.Medical == setting, "a new single starts " + (setting ? "ward" : "personal") + " with the setting " + setting);
+                    bed.Medical = wasMedical;
+                    Pawn owner = null;
+                    if (!wasMedical)
+                    {
+                        owner = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+                        GenSpawn.Spawn(owner, t.FreeCellNearCenter(), map);
+                        bed.CompAssignableToPawn.TryAssignPawn(owner);
+                    }
+                    string what = (wasMedical ? "ward" : "personal") + " bed, setting " + setting;
+                    var mini = bed.MakeMinified();
+                    t.Check(mini != null && !bed.Spawned, what + ": minified");
+                    if (!T.FindSpot(map, 4, 4, out var spot)) { t.Check(false, "room to reinstall"); yield break; }
+                    GenSpawn.Spawn(mini, spot.CenterCell, map);
+                    yield return 1;
+                    // reinstall the way a colonist's install job does it
+                    var inner = mini.InnerThing; mini.InnerThing = null; mini.Destroy();
+                    if (!T.FindSpot(map, 4, 4, out var spot2)) { t.Check(false, "room to reinstall"); yield break; }
+                    var back = GenSpawn.Spawn(inner, spot2.CenterCell, map, Rot4.North) as Building_Bed;
+                    yield return 1;
+                    t.Check(back == bed && back.Medical == wasMedical, what + ": reinstalled bed is still " + (wasMedical ? "a ward bed" : "personal") + " (Medical " + back?.Medical + ")");
+                    if (owner != null) t.Check(back != null && back.OwnersForReading.Contains(owner), what + ": the owner is still assigned");
+                    T.Clean(back, owner);
+                }
+            }
+            keep.Restore();
+        }
+    }
+
+    // Review finding 1: every field the 1.x settings class wrote is migrated; "ownable by default" arrives inverted.
+    sealed class MigrationMapSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.migration";
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var reg = Traverse.Create(T.K).Field("SettingsReg").Field("All").GetValue<System.Collections.IList>();
+            var legacy = new Dictionary<string, object>();
+            foreach (var s in reg)
+            {
+                string old = Traverse.Create(s).Field("LegacyScribe").GetValue<string>();
+                if (old != null) legacy[old] = s;
+            }
+            var missing = HBG2Settings.OldFields.Where(f => f != HBG2Settings.OldFieldPromotedInExposeExtra && !legacy.ContainsKey(f)).ToList();
+            t.Check(missing.Count == 0, "every 1.x settings field (" + HBG2Settings.OldFields.Length + ") has a migration" + (missing.Count > 0 ? "; missing: " + string.Join(", ", missing) : ""));
+            if (legacy.TryGetValue("bedsOwnableByDefault", out var ownable))
+            {
+                string key = Traverse.Create(ownable).Property("Key").GetValue<string>();
+                var conv = Traverse.Create(ownable).Field("LegacyScribeConvert").GetValue<Func<float, float>>();
+                t.Check(key == HBG2Settings.NewBedsMedical && conv != null && conv(1f) == 0f && conv(0f) == 1f,
+                    "old 'ownable by default' on becomes 'new beds start as ward beds' off, and the other way round");
+            }
+            yield return 1;
         }
     }
 
@@ -455,8 +548,9 @@ namespace HospitalBedsGen2.Tests
             if (ModsConfig.BiotechActive)
             {
                 float V(string n) => T.Def(n).statBases.FirstOrDefault(s => s.stat == stat)?.value ?? -1f;
-                t.Check(stat != null && V("HBG2_BedHerbal") == 2f && V("HBG2_BedRobotic") == 5f && V("HBG2_BedCyber") == 8f && V("HBG2_CheatBed") == 20f && V("HBG2_CheatBedDouble") == 20f,
-                    "Biotech: birth ritual quality 2 / 5 / 8, miracle beds 20");
+                float vHosp = V("HospitalBed");
+                t.Check(stat != null && V("HBG2_BedHerbal") >= vHosp && V("HBG2_BedHerbal") == 5f && V("HBG2_BedRobotic") == 8f && V("HBG2_BedCyber") == 12f && V("HBG2_CheatBed") == 20f && V("HBG2_CheatBedDouble") == 20f,
+                    "Biotech: birth ritual quality 5 / 8 / 12 (Herbal at least the vanilla hospital bed's " + vHosp + "), miracle beds 20");
             }
             else t.Check(stat == null && HBG2Core.BedDefs.All(d => d.statBases.All(s => s.stat != null)), "no Biotech: no birth stat and no broken stat entry");
             yield return 1;
@@ -564,6 +658,34 @@ namespace HospitalBedsGen2.Tests
         static KitMod K() => T.K;
     }
 
+    // Review finding 14: the heal scan is fenced. Explicit only: it provokes one logged error on purpose, which jbmod's probe counts as
+    // ours (the guard's log line does not carry the exception text), so it runs alone: `jbmod HospitalBedsGen2 test hbg2.fence`.
+    sealed class FenceSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.fence";
+        public override string Section => HBG2Settings.Healing;
+        public override bool ExplicitOnly => true;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var bed = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), ThingDefOf.WoodLog);
+            if (bed == null) yield break;
+            yield return 1;
+            // Review finding 14: the scan is fenced; an exception is logged once and swallowed, the next scan works again.
+            AccessTools.Method(AccessTools.TypeByName("JBFramework.Testing.KitTestLog"), "Expect")?.Invoke(null, new object[] { "[JBTEST-EXPECTED]" });
+            var comp = t.Map.GetComponent<HBG2_HealMapComponent>();
+            int scans = HBG2_HealMapComponent.ScansWithBeds;
+            HBG2_HealMapComponent.testThrowOnce = true;
+            bool escaped = false;
+            try { comp.Scan(); } catch { escaped = true; }
+            t.Check(!escaped && !HBG2_HealMapComponent.testThrowOnce, "an exception inside the heal scan does not escape the tick");
+            escaped = false;
+            try { comp.Scan(); } catch { escaped = true; }
+            t.Check(!escaped && HBG2_HealMapComponent.ScansWithBeds == scans + 2 && !T.K.IsPaused(HBG2Settings.Healing), "the next scan runs normally; one error does not pause Healing");
+
+            T.Clean(bed);
+        }
+    }
+
     // Cheats: hidden until unlocked, costs and skill applied and restored exactly.
     sealed class CheatsSuite : KitTestSuite
     {
@@ -660,7 +782,17 @@ namespace HospitalBedsGen2.Tests
             var map = Find.CurrentMap;
             if (map == null) { Log.Message("[HBG2TEST] seed: no map"); return; }
             int have = HBG2Core.BedDefs.Sum(d => map.listerThings.ThingsOfDef(d).Count);
-            if (have > 0) { Log.Message("[HBG2TEST] beds after load: " + have); return; }
+            string digestFile = DigestFile();
+            if (have > 0)
+            {
+                Log.Message("[HBG2TEST] beds after load: " + have);
+                string want = digestFile != null && System.IO.File.Exists(digestFile) ? System.IO.File.ReadAllText(digestFile) : null;
+                string got = Digest(map);
+                if (want == null) Log.Message("[HBG2TEST] no digest from before the save (" + digestFile + ")");
+                else if (want == got) Log.Message("[HBG2TEST] bed digest after load matches: " + have + " beds, same defs, stuff, places, modes, owner types and owners");
+                else Log.Error("[HBG2TEST] bed digest after load differs.\nbefore:\n" + want + "\nafter:\n" + got);
+                return;
+            }
             int n = 0;
             foreach (var d in HBG2Core.BedDefs)
             {
@@ -669,8 +801,35 @@ namespace HospitalBedsGen2.Tests
                 th.SetFaction(Faction.OfPlayer);
                 GenSpawn.Spawn(th, r.CenterCell, map, Rot4.North); n++;
             }
-            Log.Message("[HBG2TEST] beds placed before saving: " + n);
+            // Give the beds every mode a player uses: ward, personal with owners, prisoner, slave (Ideology).
+            var cols = map.mapPawns.FreeColonists.ToList();
+            int k = 0, o = 0;
+            foreach (var b in map.listerBuildings.allBuildingsColonist.OfType<Building_Bed>().Where(b => HBG2Core.IsGen2Bed(b.def)).OrderBy(b => b.thingIDNumber))
+            {
+                int role = k++ % 4;
+                if (!b.def.building.bed_humanlike) { b.Medical = role % 2 == 0; continue; }
+                if (role == 0) b.Medical = true;
+                else if (role == 1) { b.Medical = false; if (o < cols.Count) b.CompAssignableToPawn.TryAssignPawn(cols[o++]); }
+                else if (role == 2) { b.Medical = false; b.ForOwnerType = BedOwnerType.Prisoner; }
+                else { b.Medical = false; if (ModsConfig.IdeologyActive) b.ForOwnerType = BedOwnerType.Slave; }
+            }
+            if (digestFile != null) System.IO.File.WriteAllText(digestFile, Digest(map));
+            Log.Message("[HBG2TEST] beds placed before saving: " + n + " (modes set, digest written)");
         }
+
+        // Next to the run's output (JB_TEST_OUT): the save outlives the game process, the digest file too.
+        static string DigestFile()
+        {
+            string o = Environment.GetEnvironmentVariable("JB_TEST_OUT");
+            if (string.IsNullOrEmpty(o)) return null;
+            string dir = System.IO.Path.GetDirectoryName(o);
+            return System.IO.Path.Combine(string.IsNullOrEmpty(dir) ? "/private/tmp" : dir, "hbg2_withbeds_digest.txt");
+        }
+
+        static string Digest(Map map) => string.Join("\n", map.listerBuildings.allBuildingsColonist.OfType<Building_Bed>().Where(b => HBG2Core.IsGen2Bed(b.def))
+            .OrderBy(b => b.thingIDNumber).Select(b => string.Join(" ", b.ThingID, b.Stuff?.defName ?? "-", b.Position.ToString(), b.Rotation.ToString(),
+                "medical=" + b.Medical, "type=" + b.ForOwnerType, "owners=" + string.Join(",", b.OwnersForReading.Select(p => p.ThingID)),
+                "faction=" + b.Faction?.def?.defName)));
     }
 }
 #endif
