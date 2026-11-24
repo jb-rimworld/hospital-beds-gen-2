@@ -37,6 +37,18 @@ namespace HospitalBedsGen2
         public static string SurgeryKey(int i) => "hbg2.surgery" + TierNames[i];
         public static string TendKey(int i) => "hbg2.tend" + TierNames[i];
 
+        // Every field the 1.x settings class wrote (HBG2Mod.ExposeData before 2.0). Each one is migrated: by a .Legacy() registration,
+        // or (luciHealPermanent) in ExposeExtra. The suite hbg2.migration checks this list against the registrations.
+        internal static readonly string[] OldFields =
+        {
+            "wound0", "wound1", "wound2", "wound3", "infection0", "infection1", "infection2", "infection3",
+            "immunity0", "immunity1", "immunity2", "immunity3", "surgery0", "surgery1", "surgery2", "surgery3",
+            "tend0", "tend1", "tend2", "tend3", "disableVanillaHospitalBed", "colourBedsByRole", "healPermanent",
+            "cooperateWithExternalLuci", "bedsOwnableByDefault", "enableCheats", "costNormalBed", "costOneResource", "skillToOne",
+            "luciHealPermanent", "enableCheatBed",
+        };
+        internal const string OldFieldPromotedInExposeExtra = "luciHealPermanent";
+
         // Defaults (the shipped values of 1.x; nobody's colony changes behaviour).
         internal static readonly float[] DWound = { 3f, 9f, 15f, 100f };
         internal static readonly float[] DInfection = { 2f, 5f, 10f, 100f };
@@ -100,7 +112,7 @@ namespace HospitalBedsGen2
                 .InGroup("Build menu").Legacy("disableVanillaHospitalBed");
             r.Bool(Beds, NewBedsMedical, true, "New single and double beds start as ward beds",
                 "Newly built single and double Gen 2 beds are medical beds (patients only, nobody owns them); off, they start as personal beds. Existing beds never change.")
-                .InGroup("New beds").Legacy("newBedsStartMedical");
+                .InGroup("New beds").Legacy("bedsOwnableByDefault", v => 1f - v);   // 1.x "Tier beds are ownable by default" (default on) is the inverse
             r.Bool(Beds, ColourByRole, true, "Colour beds by role",
                 "Tints Gen 2 mattresses like vanilla bed sheets: medical blue, normal green, slave yellow, prisoner orange.")
                 .InGroup("Look and information").Legacy("colourBedsByRole");
@@ -145,7 +157,7 @@ namespace HospitalBedsGen2
             r.Compat("More Injuries (Continued)", "th3fr3d.extendedinjuries", "Fractures, concussions and other self-healing conditions mend faster; brain damage is cured with the scar setting.");
             r.Compat("More Injuries: Organ Failure", "wenders.moreinjuries.organbridge", "Organ failure recovers faster; the miracle bed clears cardiac-arrest locks.");
             r.Compat("Quality Factors", "rsev.qualityfactors", "Bed quality scales the healing factors further.")
-                .HealthyWhen(() => HBG2Core.HealRateFactorStat != null);
+                .HealthyWhen(() => HBG2Core.QualityScalingIntact);   // FW-REQUEST 8: no way to test Quality Factors' own piece
             r.Compat("Vanilla Factions Expanded - Empire", "oskarpotocki.vfe.empire", "Royal Gen 2 beds count as royal beds for its titles too.");
             KitKnown.Declare(kit, KitTags.ChangesMedical);
 

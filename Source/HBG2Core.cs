@@ -255,6 +255,12 @@ namespace HospitalBedsGen2
             return bed.GetStatValue(HealRateFactorStat);
         }
 
+        // Health check of the Quality Factors entry: QF works by rewriting the quality part of every stat that has one, so the
+        // integration is intact while our stat still carries a quality part (QF's own or vanilla's). If QF (or anything) stripped it,
+        // bed quality would silently stop scaling the healing factors, and the Compatibility page says so.
+        public static bool QualityScalingIntact =>
+            HealRateFactorStat?.parts != null && HealRateFactorStat.parts.Any(p => p != null && p.GetType().Name.Contains("Quality"));
+
         public static string TierLabel(ThingDef def)
         {
             return ("HBG2.Tier." + TierOf(def)).Translate().ToString();
