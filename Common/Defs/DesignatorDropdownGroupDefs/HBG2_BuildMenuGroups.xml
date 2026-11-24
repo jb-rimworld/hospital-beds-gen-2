@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Build-menu groups for the Gen 2 beds: one button per form, the tier is picked in the flyout.
+       Only the group defs are new; every bed keeps its defName, so saves are not affected.
+       Switch: mod option "Group beds in the build menu" (DefMutator removes/restores the dropdown at runtime). -->
+
+  <DesignatorDropdownGroupDef>
+    <defName>HBG2_Group_Single</defName>
+    <label>Gen 2 recovery beds, single</label>
+    <description>Single recovery beds of every researched tier.</description>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>HBG2_Group_Double</defName>
+    <label>Gen 2 recovery beds, double</label>
+    <description>Double recovery beds of every researched tier.</description>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>HBG2_Group_Royal</defName>
+    <label>Gen 2 recovery beds, royal</label>
+    <description>Royal recovery beds of every researched tier.</description>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>HBG2_Group_Animal</defName>
+    <label>Gen 2 recovery beds, animal</label>
+    <description>Animal recovery beds of every researched tier.</description>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+</Defs>

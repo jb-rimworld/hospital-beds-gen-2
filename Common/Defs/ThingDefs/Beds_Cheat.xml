@@ -6,8 +6,10 @@
        absolutely everything: wounds, infections, diseases, permanent injuries, scars, lost limbs. -->
   <ThingDef ParentName="HBG2_HumanBedBase">
     <defName>HBG2_CheatBed</defName>
+    <designatorDropdown>HBG2_Group_Single</designatorDropdown>
+    <uiOrder>2021</uiOrder>
     <label>Archotech miracle bed</label>
-    <description>An archotech-blessed slab that simply refuses to let anyone stay hurt. Wounds vanish, infections evaporate, diseases surrender, scars fade, organs regrow and lost limbs come back. Buildable from a single scrap because reality stopped applying to it. Pure, glorious cheating.</description>
+    <description>An archotech slab that does not accept injuries. Wounds, infections, diseases, scars and lost limbs are resolved without paperwork. Buildable from a single unit of material. This is cheating, and honest about it.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_CheatBed</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -22,6 +24,7 @@
       <Beauty>120</Beauty>
       <BedRestEffectiveness>2.5</BedRestEffectiveness>
       <Comfort>1.0</Comfort>
+      <BirthRitualQualityOffset MayRequire="Ludeon.RimWorld.Biotech">20</BirthRitualQualityOffset>
       <ImmunityGainSpeedFactor>50</ImmunityGainSpeedFactor>
       <MedicalTendQualityOffset>5</MedicalTendQualityOffset>
       <SurgerySuccessChanceFactor>10</SurgerySuccessChanceFactor>
@@ -61,8 +64,10 @@
        the build menu unless cheats are enabled (DefMutator toggles its designationCategory alongside the single). -->
   <ThingDef ParentName="HBG2_HumanBedBase">
     <defName>HBG2_CheatBedDouble</defName>
+    <designatorDropdown>HBG2_Group_Royal</designatorDropdown>
+    <uiOrder>2023</uiOrder>
     <label>Archotech miracle double bed</label>
-    <description>The two-person archotech slab. Everything the single miracle bed does — wounds vanish, infections evaporate, diseases surrender, scars fade, organs regrow, lost limbs come back, clinical death is politely declined — now for two patients at once, in royal grandeur. It counts as a royal bed fit for any noble, and refuses to let either occupant stay hurt. Buildable from a single scrap because reality stopped applying to it.</description>
+    <description>The two-person archotech slab. Everything the single miracle bed resolves, now for two patients at once, in royal grandeur. It counts as a royal bed for titled colonists (Royalty). Buildable from a single unit of material.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_CheatBedDouble</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -77,6 +82,7 @@
       <Beauty>200</Beauty>
       <BedRestEffectiveness>2.5</BedRestEffectiveness>
       <Comfort>1.0</Comfort>
+      <BirthRitualQualityOffset MayRequire="Ludeon.RimWorld.Biotech">20</BirthRitualQualityOffset>
       <ImmunityGainSpeedFactor>50</ImmunityGainSpeedFactor>
       <MedicalTendQualityOffset>5</MedicalTendQualityOffset>
       <SurgerySuccessChanceFactor>10</SurgerySuccessChanceFactor>

@@ -23,6 +23,7 @@
         <drawAssignmentOverlay>false</drawAssignmentOverlay>
         <compClass>CompAssignableToPawn_Bed</compClass>
       </li>
+      <li Class="HospitalBedsGen2.CompProperties_HBG2Info" />
     </comps>
     <graphicData>
       <texPath>Things/Building/Misc/AnimalBed/AnimalBed</texPath>
@@ -34,8 +35,10 @@
 
   <ThingDef ParentName="HBG2_AnimalBedBase">
     <defName>HBG2_AnimalHerbal</defName>
+    <designatorDropdown>HBG2_Group_Animal</designatorDropdown>
+    <uiOrder>2051</uiOrder>
     <label>herbal animal recovery bed</label>
-    <description>An animal medical bed lined with medicinal herbs. Your wounded muffalo heals ~3x faster and shrugs off infections. Animals deserve Gen 2 care too.</description>
+    <description>A medical bed lined with medicinal herbs, sized for animals. Wounds close faster. Nobody asked the muffalo, but it complained less.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_AnimalHerbal</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -79,8 +82,10 @@
 
   <ThingDef ParentName="HBG2_AnimalBedBase">
     <defName>HBG2_AnimalRobotic</defName>
+    <designatorDropdown>HBG2_Group_Animal</designatorDropdown>
+    <uiOrder>2051</uiOrder>
     <label>robotic animal recovery bed</label>
-    <description>A computer-assisted animal medical bed. ~9x faster healing and ~5x faster infection clearance for your beloved beasts.</description>
+    <description>A computer-assisted medical bed for animals. Wounds close much faster and infections clear sooner. The treatment arm is gentle and does not ask what species you are.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_AnimalRobotic</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -122,8 +127,10 @@
 
   <ThingDef ParentName="HBG2_AnimalBedBase">
     <defName>HBG2_AnimalCyber</defName>
+    <designatorDropdown>HBG2_Group_Animal</designatorDropdown>
+    <uiOrder>2051</uiOrder>
     <label>cybernetic animal recovery bed</label>
-    <description>A glitterworld-grade animal medical bed with a mechanite mattress. ~15x healing and ~10x infection clearance: your thrumbo will be back on its feet before you finish reading this.</description>
+    <description>A glitterworld medical bed for animals, with a mechanite mattress. Wounds close very fast and infections do not last. Your thrumbo may be back on its feet before you finish reading this.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_AnimalCyber</texPath>
       <graphicClass>Graphic_Multi</graphicClass>

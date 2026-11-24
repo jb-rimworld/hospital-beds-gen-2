@@ -22,8 +22,12 @@
           <li>VitalsMonitor</li>
           <li>EndTable</li>
           <li>Dresser</li>
+          <!-- Vanilla's hospital bed links it too; the vanilla bed is hidden by default, so we carry the link. -->
+          <li MayRequire="Ludeon.RimWorld.Ideology">SleepAccelerator</li>
         </linkableFacilities>
       </li>
+      <!-- Inspect readout, info-card rows and the first-bed letter. -->
+      <li Class="HospitalBedsGen2.CompProperties_HBG2Info" />
     </comps>
   </ThingDef>
 
@@ -33,6 +37,7 @@
   <ThingDef Name="HBG2_Tier1HumanBase" ParentName="HBG2_HumanBedBase" Abstract="True">
     <statBases>
       <Flammability>1.0</Flammability>
+      <BirthRitualQualityOffset MayRequire="Ludeon.RimWorld.Biotech">2</BirthRitualQualityOffset>
       <ImmunityGainSpeedFactor>2.0</ImmunityGainSpeedFactor>
       <MedicalTendQualityOffset>0.15</MedicalTendQualityOffset>
       <SurgerySuccessChanceFactor>1.15</SurgerySuccessChanceFactor>
@@ -55,6 +60,7 @@
   <ThingDef Name="HBG2_Tier2HumanBase" ParentName="HBG2_HumanBedBase" Abstract="True">
     <statBases>
       <Flammability>1.0</Flammability>
+      <BirthRitualQualityOffset MayRequire="Ludeon.RimWorld.Biotech">5</BirthRitualQualityOffset>
       <ImmunityGainSpeedFactor>3.0</ImmunityGainSpeedFactor>
       <MedicalTendQualityOffset>0.30</MedicalTendQualityOffset>
       <SurgerySuccessChanceFactor>1.30</SurgerySuccessChanceFactor>
@@ -75,6 +81,7 @@
   <ThingDef Name="HBG2_Tier3HumanBase" ParentName="HBG2_HumanBedBase" Abstract="True">
     <statBases>
       <Flammability>1.0</Flammability>
+      <BirthRitualQualityOffset MayRequire="Ludeon.RimWorld.Biotech">8</BirthRitualQualityOffset>
       <ImmunityGainSpeedFactor>5.0</ImmunityGainSpeedFactor>
       <MedicalTendQualityOffset>0.50</MedicalTendQualityOffset>
       <SurgerySuccessChanceFactor>1.50</SurgerySuccessChanceFactor>
@@ -96,8 +103,10 @@
 
   <ThingDef ParentName="HBG2_Tier1HumanBase">
     <defName>HBG2_BedHerbal</defName>
+    <designatorDropdown>HBG2_Group_Single</designatorDropdown>
+    <uiOrder>2021</uiOrder>
     <label>herbal recovery bed</label>
-    <description>A medical bed packed with medicinal herbs. Wounds close roughly 3x faster and minor infections give up early. The humble first step of Gen 2 hospital care.</description>
+    <description>A medical bed stuffed with medicinal herbs. Wounds close faster and minor infections lose interest. Gen 2 hospital care starts here, with a mattress. Exact figures are on the info card.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_BedHerbal</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -126,8 +135,10 @@
 
   <ThingDef ParentName="HBG2_Tier1HumanBase">
     <defName>HBG2_BedHerbalDouble</defName>
+    <designatorDropdown>HBG2_Group_Double</designatorDropdown>
+    <uiOrder>2022</uiOrder>
     <label>herbal recovery double bed</label>
-    <description>A two-person herbal recovery bed. Same 3x wound healing and infection relief, now for both patients at once. Twice the price, twice the lives saved.</description>
+    <description>The herbal recovery bed for two patients. Each heals at the rate of the single bed. The second patient is the only difference, and the second invoice.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_BedHerbalDouble</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -156,8 +167,10 @@
 
   <ThingDef ParentName="HBG2_Tier1HumanBase">
     <defName>HBG2_BedHerbalRoyal</defName>
+    <designatorDropdown>HBG2_Group_Royal</designatorDropdown>
+    <uiOrder>2023</uiOrder>
     <label>herbal royal recovery bed</label>
-    <description>A luxurious two-person herbal recovery bed fit for nobility. All the 3x Gen 2 healing, plus the comfort and grandeur of a royal bed. Heals two patients in style.</description>
+    <description>A herbal recovery bed for two, upholstered for nobility. It heals like the other herbal beds and counts as a royal bed for titled colonists (Royalty).</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_BedHerbalRoyal</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -197,8 +210,10 @@
 
   <ThingDef ParentName="HBG2_Tier2HumanBase">
     <defName>HBG2_BedRobotic</defName>
+    <designatorDropdown>HBG2_Group_Single</designatorDropdown>
+    <uiOrder>2021</uiOrder>
     <label>robotic recovery bed</label>
-    <description>A computer-controlled medical bed with a treatment arm. Wounds close ~9x faster, infections are crushed ~5x faster, and surgery goes much smoother.</description>
+    <description>A computer-controlled medical bed with a treatment arm. Wounds close much faster, infections are dealt with firmly and surgery goes smoother. The arm has not yet filed a complaint.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_BedRobotic</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -228,8 +243,10 @@
 
   <ThingDef ParentName="HBG2_Tier2HumanBase">
     <defName>HBG2_BedRoboticDouble</defName>
+    <designatorDropdown>HBG2_Group_Double</designatorDropdown>
+    <uiOrder>2022</uiOrder>
     <label>robotic recovery double bed</label>
-    <description>A two-person robotic recovery bed. Two treatment arms, two patients, ~9x wound healing and ~5x infection clearing for both. Double the cost, double the miracles.</description>
+    <description>The robotic recovery bed for two patients. Two treatment arms, two patients, one maintenance contract.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_BedRoboticDouble</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -259,8 +276,10 @@
 
   <ThingDef ParentName="HBG2_Tier2HumanBase">
     <defName>HBG2_BedRoboticRoyal</defName>
+    <designatorDropdown>HBG2_Group_Royal</designatorDropdown>
+    <uiOrder>2023</uiOrder>
     <label>robotic royal recovery bed</label>
-    <description>A regal two-person robotic recovery bed. Full ~9x/5x Gen 2 healing wrapped in royal comfort, golden trim and a deeply impressive presence.</description>
+    <description>The robotic recovery bed in royal fittings. Gold trim, two patients and more comfort than any patient requested. It counts as a royal bed for titled colonists (Royalty).</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_BedRoboticRoyal</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -297,8 +316,10 @@
 
   <ThingDef ParentName="HBG2_Tier3HumanBase">
     <defName>HBG2_BedCyber</defName>
+    <designatorDropdown>HBG2_Group_Single</designatorDropdown>
+    <uiOrder>2021</uiOrder>
     <label>cybernetic recovery bed</label>
-    <description>A glitterworld-grade medical bed with mechanite mattress and power core. Wounds close ~15x faster, infections last ~10x shorter, and the operating success is near-guaranteed. It practically argues with death.</description>
+    <description>A glitterworld medical bed with a mechanite mattress and a power core. Wounds close very fast, infections do not last and surgery succeeds more often. It argues with death at length.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_BedCyber</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -329,8 +350,10 @@
 
   <ThingDef ParentName="HBG2_Tier3HumanBase">
     <defName>HBG2_BedCyberDouble</defName>
+    <designatorDropdown>HBG2_Group_Double</designatorDropdown>
+    <uiOrder>2022</uiOrder>
     <label>cybernetic recovery double bed</label>
-    <description>A two-person cybernetic recovery bed. Two mechanite mattresses healing two patients at the absolute peak of Gen 2 technology. Double the cost, double the resurrection.</description>
+    <description>The cybernetic recovery bed for two patients. Two mechanite mattresses at the top of Gen 2 technology. The price is also at the top.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_BedCyberDouble</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -361,8 +384,10 @@
 
   <ThingDef ParentName="HBG2_Tier3HumanBase">
     <defName>HBG2_BedCyberRoyal</defName>
+    <designatorDropdown>HBG2_Group_Royal</designatorDropdown>
+    <uiOrder>2023</uiOrder>
     <label>cybernetic royal recovery bed</label>
-    <description>The ultimate royal double bed. A glitterworld throne of healing that fixes two patients ~15x faster, obliterates infections, perfects surgery and pampers nobility all at once. The crown jewel of Gen 2.</description>
+    <description>The cybernetic recovery bed for two, with royal fittings. It heals like the other cybernetic beds and counts as a royal bed for titled colonists (Royalty). A throne, medically speaking.</description>
     <graphicData>
       <texPath>Things/HBG2/Beds/HBG2_BedCyberRoyal</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
