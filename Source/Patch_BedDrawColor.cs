@@ -28,7 +28,7 @@ namespace HospitalBedsGen2
         private static void Postfix(Building_Bed __instance, ref Color __result)
         {
             // Respect the player toggle (default ON).
-            if (HBG2Core.S != null && !HBG2Core.S.colourBedsByRole) return;
+            if (!HBG2Features.IsOn(HBG2Area.RoleColour)) return;
 
             ThingDef def = __instance.def;
             if (!HBG2Core.IsGen2Bed(def)) return;

@@ -15,6 +15,9 @@ namespace HospitalBedsGen2
             SafePatch(h, typeof(Patch_Hediff_Injury_Heal));
             SafePatch(h, typeof(Patch_HediffComp_SeverityPerDay));
             SafePatch(h, typeof(Patch_BedDrawColor));
+            // The build-menu groups need this patch for the material menu (see Patch_DropdownStuffMenu). If it
+            // cannot be applied, the groups stay off and the beds remain flat buttons: never a bed without a material menu.
+            HBG2Features.DropdownPatchOk = SafePatch(h, typeof(Patch_DropdownStuffMenu));
 
             try
             {
@@ -26,15 +29,17 @@ namespace HospitalBedsGen2
             }
         }
 
-        private static void SafePatch(Harmony h, Type patchClass)
+        private static bool SafePatch(Harmony h, Type patchClass)
         {
             try
             {
                 h.CreateClassProcessor(patchClass).Patch();
+                return true;
             }
             catch (Exception e)
             {
                 Log.Error("[HospitalBedsGen2] Failed to apply patch " + patchClass.Name + ": " + e);
+                return false;
             }
         }
     }

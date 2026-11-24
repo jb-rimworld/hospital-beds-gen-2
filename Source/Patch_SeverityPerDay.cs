@@ -6,7 +6,7 @@ using Verse;
 namespace HospitalBedsGen2
 {
     // Accelerates self-healing conditions driven by HediffComp_SeverityPerDay (e.g. More Injuries'
-    // Concussion, FractureHealing, HearingLossTemporary, drug buildups). We multiply ONLY the negative
+    // Concussion, FractureHealing, HearingLossTemporary). Deny list: see HBG2Core.MayAccelerateRecovery. We multiply ONLY the negative
     // (healing) part of this comp's own contribution, so worsening conditions are never sped up.
     //
     // 1.6 note: HediffComp_SeverityPerDay no longer overrides CompPostTick — the base virtual
@@ -46,6 +46,9 @@ namespace HospitalBedsGen2
             if (pawn == null) return;
             Building_Bed bed = HBG2Core.Gen2BedOf(pawn);
             if (bed == null) return;
+            // Deny list: anaesthesia, lactation, drug highs, and (unless the setting is on) overdose / poisoning /
+            // starvation / addiction / tolerance recovery are not injuries and must not be sped up.
+            if (!HBG2Core.MayAccelerateRecovery(__instance.parent.def)) return;
             severityAdjustment = __state + contribution * HBG2Core.WoundFactor(bed);
         }
     }

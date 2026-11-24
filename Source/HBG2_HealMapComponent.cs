@@ -45,6 +45,13 @@ namespace HospitalBedsGen2
                 for (int i = 0; i < pruneBuffer.Count; i++) permCountdown.Remove(pruneBuffer[i]);
             }
 
+            // Early-out: a map without any Gen 2 bed costs one dictionary lookup per bed def every 200 ticks.
+            if (!HBG2Core.MapHasGen2Bed(map))
+            {
+                if (permCountdown.Count > 0) permCountdown.Clear();
+                return;
+            }
+
             var pawns = map.mapPawns.AllPawnsSpawned;
             for (int i = 0; i < pawns.Count; i++)
             {

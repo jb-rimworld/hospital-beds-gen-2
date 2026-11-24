@@ -67,8 +67,43 @@ namespace HospitalBedsGen2
         private static readonly System.Reflection.PropertyInfo DiagnosableKnownProp =
             DiagnosableType != null ? DiagnosableType.GetProperty("Known") : null;
 
+        // --- Which SeverityPerDay recoveries a Gen 2 bed may speed up (M2) ---
+        // Class per HediffDef, filled once at startup so the per-tick postfix is a single read-only dictionary lookup.
+        private const byte AlwaysAllowed = 0, HardDenied = 1, SoftDenied = 2;
+        private static readonly Dictionary<HediffDef, byte> recoveryClass = new Dictionary<HediffDef, byte>();
+        // Never sped up, whatever the setting: anaesthesia (RimWard's whole loop depends on its duration) and lactation.
+        private static readonly string[] HardDenyNames = { "Anesthetic", "Lactating" };
+        // Only sped up when the player asks for it (setting): overdose, food poisoning, starvation recovery.
+        // Drug tolerance, addiction and every non-bad hediff (drug highs) are classified structurally below.
+        private static readonly string[] SoftDenyNames = { "DrugOverdose", "FoodPoisoning", "BioStarvation" };
+
+        private static byte ClassifyRecovery(HediffDef def)
+        {
+            for (int i = 0; i < HardDenyNames.Length; i++) if (def.defName == HardDenyNames[i]) return HardDenied;
+            if (!def.isBad) return HardDenied; // highs, buffs, anything that is not a condition: let it run its course
+            for (int i = 0; i < SoftDenyNames.Length; i++) if (def.defName == SoftDenyNames[i]) return SoftDenied;
+            if (def.IsAddiction || def.HasComp(typeof(HediffComp_DrugEffectFactor))) return SoftDenied; // addiction, tolerance
+            return AlwaysAllowed;
+        }
+
+        // True if a Gen 2 bed may speed up this hediff's negative SeverityPerDay.
+        public static bool MayAccelerateRecovery(HediffDef def)
+        {
+            if (def == null) return false;
+            byte c;
+            if (!recoveryClass.TryGetValue(def, out c)) c = ClassifyRecovery(def); // def added after startup: no caching, still safe
+            if (c == AlwaysAllowed) return true;
+            if (c == HardDenied) return false;
+            return HBG2Features.IsOn(HBG2Area.WidenedRecovery);
+        }
+
         static HBG2Core()
         {
+            foreach (var hd in DefDatabase<HediffDef>.AllDefsListForReading)
+            {
+                recoveryClass[hd] = ClassifyRecovery(hd);
+            }
+
             HealRateFactorStat = DefDatabase<StatDef>.GetNamedSilentFail("HBG2_HealRateFactor");
             WoundInfectionDef = DefDatabase<HediffDef>.GetNamedSilentFail("WoundInfection");
 
@@ -184,6 +219,18 @@ namespace HospitalBedsGen2
 
         public static HBG2Settings S => HBG2Mod.Settings;
 
+        // True when a map holds at least one Gen 2 bed (O(1) per def through ListerThings). Used as the
+        // early-out of the periodic scan, so a colony without our beds pays almost nothing.
+        public static bool MapHasGen2Bed(Map map)
+        {
+            if (map == null) return false;
+            for (int i = 0; i < BedDefs.Count; i++)
+            {
+                if (map.listerThings.AnyThingWithDef(BedDefs[i])) return true;
+            }
+            return false;
+        }
+
         public static bool IsGen2Bed(ThingDef def)
         {
             return def != null && def.HasModExtension<HBG2BedExtension>();
@@ -203,6 +250,11 @@ namespace HospitalBedsGen2
         {
             if (HealRateFactorStat == null || bed == null) return 1f;
             return bed.GetStatValue(HealRateFactorStat);
+        }
+
+        public static string TierLabel(ThingDef def)
+        {
+            return ("HBG2.Tier." + TierOf(def)).Translate().ToString();
         }
 
         public static int TierOf(ThingDef def)
@@ -225,6 +277,19 @@ namespace HospitalBedsGen2
             if (S == null || bed == null) return 1f;
             int idx = HBG2Settings.IndexForTier(TierOf(bed.def));
             return S.infection[idx] * QualityMult(bed);
+        }
+
+        // Same factors for a ThingDef plus an explicit quality multiplier (info card of an unbuilt bed).
+        public static float WoundFactor(ThingDef def, float qualityMult)
+        {
+            if (S == null || def == null) return 1f;
+            return S.wound[HBG2Settings.IndexForTier(TierOf(def))] * qualityMult;
+        }
+
+        public static float InfectionFactor(ThingDef def, float qualityMult)
+        {
+            if (S == null || def == null) return 1f;
+            return S.infection[HBG2Settings.IndexForTier(TierOf(def))] * qualityMult;
         }
 
         public static bool IsCheatBed(Building_Bed bed)

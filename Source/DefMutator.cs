@@ -14,6 +14,8 @@ namespace HospitalBedsGen2
         private static readonly Dictionary<string, int> origStuffCount = new Dictionary<string, int>();
         private static readonly Dictionary<string, int> origSkill = new Dictionary<string, int>();
         private static readonly Dictionary<string, bool> origMedical = new Dictionary<string, bool>();
+        private static readonly Dictionary<string, DesignatorDropdownGroupDef> origDropdown = new Dictionary<string, DesignatorDropdownGroupDef>();
+        private static string origHospitalBedResearchDesc;
 
         // Each bed's auto-generated Blueprint/Frame ThingDefs. RimWorld copies constructionSkillPrerequisite
         // into these at load, and the construction-skill check reads the FRAME's copy — so changing only the
@@ -52,6 +54,7 @@ namespace HospitalBedsGen2
                 origStuffCount[d.defName] = d.costStuffCount;
                 origSkill[d.defName] = d.constructionSkillPrerequisite;
                 if (d.building != null) origMedical[d.defName] = d.building.bed_defaultMedical;
+                origDropdown[d.defName] = d.designatorDropdown;
             }
 
             // Map each bed to its generated Blueprint/Frame defs (those whose entityDefToBuild is the bed),
@@ -99,8 +102,10 @@ namespace HospitalBedsGen2
                 if (def.building != null && origMedical.TryGetValue(def.defName, out bool origMed))
                 {
                     bool tierSingleOrDouble = ext.form == HBG2Form.Single || ext.form == HBG2Form.Double;
+                    // New single/double beds start medical (default) or personal; existing beds are not touched,
+                    // vanilla applies bed_defaultMedical once when a bed is first spawned.
                     def.building.bed_defaultMedical =
-                        (tierSingleOrDouble && s.bedsOwnableByDefault) ? false : origMed;
+                        tierSingleOrDouble ? HBG2Features.IsOn(HBG2Area.NewBedsMedical) : origMed;
                 }
 
                 // --- Restore costs/skill to original, then re-apply cheats on top ---
@@ -138,6 +143,55 @@ namespace HospitalBedsGen2
 
             ToggleCheatBed(s.enableCheats && s.enableCheatBed);
             ApplyVanillaHospitalBed(s.disableVanillaHospitalBed);
+            ApplyHospitalBedResearchNote(s.disableVanillaHospitalBed);
+            ApplyBuildMenuGroups(HBG2Features.IsOn(HBG2Area.BuildMenuGroups));
+        }
+
+        // Build-menu dropdown groups on/off. Off puts the beds back as flat buttons (designatorDropdown = null).
+        // Only touches the architect when something actually changes, because rebuilding a category
+        // forgets the material the player picked on its buttons.
+        private static void ApplyBuildMenuGroups(bool on)
+        {
+            var touched = new HashSet<DesignationCategoryDef>();
+            foreach (var def in HBG2Core.BedDefs)
+            {
+                if (!origDropdown.TryGetValue(def.defName, out var orig)) continue;
+                DesignatorDropdownGroupDef target = on ? orig : null;
+                if (def.designatorDropdown == target) continue;
+                def.designatorDropdown = target;
+                if (def.designationCategory != null) touched.Add(def.designationCategory);
+            }
+            if (touched.Count > 0) RefreshArchitect(touched);
+        }
+
+        // Rebuild the given categories and the cached architect tab so a change shows up mid-game.
+        private static void RefreshArchitect(IEnumerable<DesignationCategoryDef> categories)
+        {
+            try
+            {
+                foreach (var cat in categories) cat?.ResolveReferences();
+                var arch = MainButtonDefOf.Architect.TabWindow as MainTabWindow_Architect;
+                if (arch != null)
+                {
+                    AccessTools.Method(typeof(MainTabWindow_Architect), "CacheDesPanels")?.Invoke(arch, null);
+                }
+            }
+            catch (System.Exception e)
+            {
+                Log.Warning("[HospitalBedsGen2] Could not refresh the build menu: " + e.Message);
+            }
+        }
+
+        // The vanilla research project "Hospital bed" is NOT dead: it is a prerequisite of "Vitals monitor",
+        // which our beds link to. It stays visible; while the vanilla bed is hidden its description says so.
+        private static void ApplyHospitalBedResearchNote(bool vanillaHidden)
+        {
+            var proj = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("HospitalBed");
+            if (proj == null) return;
+            if (origHospitalBedResearchDesc == null) origHospitalBedResearchDesc = proj.description ?? "";
+            proj.description = vanillaHidden
+                ? origHospitalBedResearchDesc + "\n\n" + "HBG2.ResearchNote".Translate()
+                : origHospitalBedResearchDesc;
         }
 
         // Remove (or restore) the base-game HospitalBed from the build menu. The Gen 2 beds replace it; this is
@@ -191,22 +245,7 @@ namespace HospitalBedsGen2
             }
             if (!changed) return;
 
-            try
-            {
-                foreach (var cat in touched) cat?.ResolveReferences();
-
-                // Rebuild the already-cached architect tab so the change shows up mid-game
-                // (ResolveReferences alone does not refresh the open Architect window).
-                var arch = MainButtonDefOf.Architect.TabWindow as MainTabWindow_Architect;
-                if (arch != null)
-                {
-                    AccessTools.Method(typeof(MainTabWindow_Architect), "CacheDesPanels")?.Invoke(arch, null);
-                }
-            }
-            catch (System.Exception e)
-            {
-                Log.Warning("[HospitalBedsGen2] Could not refresh build menu for the cheat beds: " + e.Message);
-            }
+            RefreshArchitect(touched);
         }
 
         private static void ApplyVanillaBedCost(ThingDef def, HBG2Form form)

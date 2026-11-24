@@ -19,7 +19,7 @@ namespace HospitalBedsGen2
 
         public override string SettingsCategory()
         {
-            return "Hospital Beds Gen 2";
+            return "HBG2.Settings.Category".Translate();
         }
 
         // Re-apply cost/skill/stat mutations whenever the settings window is closed.
@@ -58,9 +58,26 @@ namespace HospitalBedsGen2
         // Defer plain scar/chronic curing to Luciferium / Luci Heals More / Luciferium Overhaul when the pawn
         // is already being healed by one of those, so the same wound is never healed twice. On by default.
         public bool cooperateWithExternalLuci = true;
-        // Make the tier single/double beds ownable (non-medical) by default so an assigned scarred colonist
-        // actually sleeps in one and heals overnight. On by default (you can still flip any bed to medical).
+        // LEGACY (before 1.x upgrade): single/double beds started as personal beds when true. Replaced by
+        // newBedsStartMedical. Still read and written so old settings files stay valid; no longer used.
         public bool bedsOwnableByDefault = true;
+
+        // Newly built single and double Gen 2 beds start as medical (ward) beds, like hospital beds do.
+        // Off = they start as personal beds an owner can sleep and heal in. Existing beds never change.
+        public bool newBedsStartMedical = true;
+
+        // Build menu: four dropdown groups (Single, Double, Royal, Animal) instead of 12 flat buttons.
+        public bool buildMenuGroups = true;
+
+        // Inspect pane block and info-card rows that show what the bed does right now.
+        public bool inspectReadout = true;
+
+        // One letter, once per game, when the first Gen 2 bed is built (explains personal vs. medical).
+        public bool firstBedLetter = true;
+
+        // Off (default): Gen 2 beds speed up injury-style recovery only. Anaesthesia and lactation never
+        // speed up; drug overdose, food poisoning, starvation, drug highs/tolerance/addiction only when this is on.
+        public bool speedUpDrugAndPoisonRecovery = false;
 
         // --- Cheat menu ---
         public bool enableCheats   = false;
@@ -101,45 +118,54 @@ namespace HospitalBedsGen2
         {
             var top = new Listing_Standard { maxOneColumn = true };
             top.Begin(inRect);
-            top.Label("Hospital Beds Gen 2 — tune every healing knob. Wound/infection sliders apply live; stat, cost and skill changes apply when you close this window.");
+            top.Label("HBG2.Settings.Intro".Translate());
             top.Gap(4f);
-            top.CheckboxLabeled("Disable the vanilla hospital bed", ref disableVanillaHospitalBed,
-                "Removes the base-game hospital bed from the build menu, since the Gen 2 beds replace it. Vanilla hospital beds already placed stay; you just can't build new ones. Applies when you close this window.");
+            top.CheckboxLabeled("HBG2.Settings.DisableVanilla".Translate(), ref disableVanillaHospitalBed,
+                "HBG2.Settings.DisableVanilla.Tip".Translate());
             top.Gap(4f);
-            top.CheckboxLabeled("Colour beds by role", ref colourBedsByRole,
-                "Tints the Gen 2 mattresses by their role like vanilla bed sheets: medical = blue, normal = green, slave = yellow, prisoner = orange. Turn off to keep the plain grey textures. Applies live.");
+            top.CheckboxLabeled("HBG2.Settings.ColourByRole".Translate(), ref colourBedsByRole,
+                "HBG2.Settings.ColourByRole.Tip".Translate());
+            top.Gap(4f);
+            top.CheckboxLabeled("HBG2.Settings.BuildMenuGroups".Translate(), ref buildMenuGroups,
+                "HBG2.Settings.BuildMenuGroups.Tip".Translate());
+            top.CheckboxLabeled("HBG2.Settings.InspectReadout".Translate(), ref inspectReadout,
+                "HBG2.Settings.InspectReadout.Tip".Translate());
+            top.CheckboxLabeled("HBG2.Settings.FirstBedLetter".Translate(), ref firstBedLetter,
+                "HBG2.Settings.FirstBedLetter.Tip".Translate());
 
             top.Gap(8f);
-            top.CheckboxLabeled("Heal permanent injuries & scars in Gen 2 beds", ref healPermanent,
-                "While a colonist rests in a Gen 2 bed — as an assigned bedroom bed OR during medical rest — old scars, permanent damage and chronic/internal diseases are slowly cured, and the bed also drives down More Injuries' lasting conditions (fractures, stroke, brain damage, paralysis, lung collapse, permanent hearing loss, heart attacks). Works completely on its own — no Luciferium mod required. Tip: assign a scarred colonist to a Gen 2 bed to heal them overnight (keep 'ownable beds' on, below).");
+            top.CheckboxLabeled("HBG2.Settings.HealPermanent".Translate(), ref healPermanent,
+                "HBG2.Settings.HealPermanent.Tip".Translate());
             if (healPermanent)
             {
-                top.CheckboxLabeled("   Cooperate with Luciferium / Luci Heals More", ref cooperateWithExternalLuci,
-                    "On by default. If the colonist is already on Luciferium (or Luci Heals More / Luciferium Overhaul is regrowing or curing their wounds), the bed leaves scar/chronic curing to that system so the same wound is never healed twice — while still driving down fractures, stroke and other serious conditions those systems ignore. Turn off if you want the beds to out-heal Luciferium.");
+                top.CheckboxLabeled("HBG2.Settings.CooperateLuci".Translate(), ref cooperateWithExternalLuci,
+                    "HBG2.Settings.CooperateLuci.Tip".Translate());
             }
             top.Gap(4f);
-            top.CheckboxLabeled("Tier beds are ownable (non-medical) by default", ref bedsOwnableByDefault,
-                "On by default. The single/double tier beds spawn as ordinary, ownable beds so a scarred colonist can be assigned to sleep in one and heal there — instead of medical beds, which can't be owned and only attract the already-sick. You can still flip any individual bed to Medical for a hospital ward. (Royal and cheat beds are unaffected.) Applies to newly built beds when you close this window.");
+            top.CheckboxLabeled("HBG2.Settings.NewBedsMedical".Translate(), ref newBedsStartMedical,
+                "HBG2.Settings.NewBedsMedical.Tip".Translate());
+            top.CheckboxLabeled("HBG2.Settings.WidenedRecovery".Translate(), ref speedUpDrugAndPoisonRecovery,
+                "HBG2.Settings.WidenedRecovery.Tip".Translate());
 
             top.Gap(8f);
-            top.CheckboxLabeled("Enable cheats", ref enableCheats,
-                "Reveals the over-powered options below (free freedom mode).");
+            top.CheckboxLabeled("HBG2.Settings.EnableCheats".Translate(), ref enableCheats,
+                "HBG2.Settings.EnableCheats.Tip".Translate());
 
             if (enableCheats)
             {
                 top.Gap(2f);
-                top.CheckboxLabeled("   Build cost = matching vanilla bed cost", ref costNormalBed,
-                    "Single -> normal bed, Double -> double bed, Royal -> royal bed.");
-                top.CheckboxLabeled("   Build cost = 1 resource (overrides the option above)", ref costOneResource,
-                    "Every bed buildable from a single piece of wood/steel/stone.");
-                top.CheckboxLabeled("   Construction skill requirement -> 1", ref skillToOne,
-                    "Any colonist can build them.");
-                top.CheckboxLabeled("   Enable the cheat bed (Archotech Miracle Bed)", ref enableCheatBed,
-                    "An absurdly OP bed, buildable from 1 resource, that heals literally everything.");
+                top.CheckboxLabeled("   " + "HBG2.Settings.CostNormalBed".Translate(), ref costNormalBed,
+                    "HBG2.Settings.CostNormalBed.Tip".Translate());
+                top.CheckboxLabeled("   " + "HBG2.Settings.CostOneResource".Translate(), ref costOneResource,
+                    "HBG2.Settings.CostOneResource.Tip".Translate());
+                top.CheckboxLabeled("   " + "HBG2.Settings.SkillToOne".Translate(), ref skillToOne,
+                    "HBG2.Settings.SkillToOne.Tip".Translate());
+                top.CheckboxLabeled("   " + "HBG2.Settings.EnableCheatBed".Translate(), ref enableCheatBed,
+                    "HBG2.Settings.EnableCheatBed.Tip".Translate());
             }
 
             top.GapLine();
-            if (top.ButtonText("Reset all sliders to defaults"))
+            if (top.ButtonText("HBG2.Settings.ResetSliders".Translate()))
             {
                 ResetDefaults();
             }
@@ -148,9 +174,7 @@ namespace HospitalBedsGen2
 
             int shownTiers = enableCheatBed ? 4 : 3;
             // Measure the real per-tier height so the scroll view always reaches the last tier.
-            // DrawTier emits: 1 header label + 5×(label + slider) + 1 gapline. The previous estimate
-            // counted each labelled slider as a single 28px row, which under-measured by ~40% and made
-            // the Tier-3 (and lower) sliders unreachable unless the cheat bed inflated the view height.
+            // DrawTier emits: 1 header label + 5x(label + slider) + 1 gapline.
             Text.Font = GameFont.Small;
             float lineH = Text.LineHeight;       // height of one Listing_Standard.Label row
             const float sliderH = 22f;           // Listing_Standard.Slider rect height
@@ -167,12 +191,12 @@ namespace HospitalBedsGen2
 
             var l = new Listing_Standard { maxOneColumn = true };
             l.Begin(viewRect);
-            DrawTier(l, 0, "Tier 1 — Herbal Recovery Beds");
-            DrawTier(l, 1, "Tier 2 — Robotic Recovery Beds");
-            DrawTier(l, 2, "Tier 3 — Cybernetic Recovery Beds");
+            DrawTier(l, 0, "HBG2.Settings.Tier1".Translate());
+            DrawTier(l, 1, "HBG2.Settings.Tier2".Translate());
+            DrawTier(l, 2, "HBG2.Settings.Tier3".Translate());
             if (enableCheatBed)
             {
-                DrawTier(l, 3, "Cheat Bed — Archotech Miracle Bed");
+                DrawTier(l, 3, "HBG2.Settings.TierCheat".Translate());
             }
             l.End();
 
@@ -184,11 +208,11 @@ namespace HospitalBedsGen2
             bool cheat = i == 3;
             Text.Font = GameFont.Small;
             l.Label("<b>" + header + "</b>");
-            wound[i]      = LabeledSlider(l, "Wound / injury healing", wound[i], 1f, cheat ? 500f : 30f, "x{0:0.0}");
-            infection[i]  = LabeledSlider(l, "Infection healing", infection[i], 1f, cheat ? 500f : 30f, "x{0:0.0}");
-            immunity[i]   = LabeledSlider(l, "Disease immunity factor", immunity[i], 0.5f, cheat ? 100f : 15f, "x{0:0.00}");
-            surgery[i]    = LabeledSlider(l, "Surgery success factor", surgery[i], 1f, cheat ? 20f : 5f, "x{0:0.00}");
-            tend[i]       = LabeledSlider(l, "Tend quality bonus", tend[i], 0f, cheat ? 10f : 3f, "+{0:0.00}");
+            wound[i]      = LabeledSlider(l, "HBG2.Settings.Wound".Translate(), wound[i], 1f, cheat ? 500f : 30f, "x{0:0.0}");
+            infection[i]  = LabeledSlider(l, "HBG2.Settings.Infection".Translate(), infection[i], 1f, cheat ? 500f : 30f, "x{0:0.0}");
+            immunity[i]   = LabeledSlider(l, "HBG2.Settings.Immunity".Translate(), immunity[i], 0.5f, cheat ? 100f : 15f, "x{0:0.00}");
+            surgery[i]    = LabeledSlider(l, "HBG2.Settings.Surgery".Translate(), surgery[i], 1f, cheat ? 20f : 5f, "x{0:0.00}");
+            tend[i]       = LabeledSlider(l, "HBG2.Settings.Tend".Translate(), tend[i], 0f, cheat ? 10f : 3f, "+{0:0.00}");
             l.GapLine();
         }
 
@@ -214,6 +238,11 @@ namespace HospitalBedsGen2
             Scribe_Values.Look(ref healPermanent, "healPermanent", false, true);
             Scribe_Values.Look(ref cooperateWithExternalLuci, "cooperateWithExternalLuci", true, true);
             Scribe_Values.Look(ref bedsOwnableByDefault, "bedsOwnableByDefault", true, true);
+            Scribe_Values.Look(ref newBedsStartMedical, "newBedsStartMedical", true, true);
+            Scribe_Values.Look(ref buildMenuGroups, "buildMenuGroups", true, true);
+            Scribe_Values.Look(ref inspectReadout, "inspectReadout", true, true);
+            Scribe_Values.Look(ref firstBedLetter, "firstBedLetter", true, true);
+            Scribe_Values.Look(ref speedUpDrugAndPoisonRecovery, "speedUpDrugAndPoisonRecovery", false, true);
             Scribe_Values.Look(ref enableCheats, "enableCheats", false, true);
             Scribe_Values.Look(ref costNormalBed, "costNormalBed", false, true);
             Scribe_Values.Look(ref costOneResource, "costOneResource", false, true);
