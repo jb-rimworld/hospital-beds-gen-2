@@ -1,0 +1,94 @@
+# Hospital Beds Gen 2 — dev notes
+
+Spiritual successor to "Fast regen" (DaLLaN, workshop 943925765), rebuilt as a Harmony mod so the
+healing is **guaranteed by code** instead of being a stat other mods dilute.
+
+## Bed roster (13 ThingDefs)
+
+| Tier | Single | Double | Royal double | Animal |
+|---|---|---|---|---|
+| 1 Herbal (Medieval) | `HBG2_BedHerbal` | `HBG2_BedHerbalDouble` | `HBG2_BedHerbalRoyal` | `HBG2_AnimalHerbal` |
+| 2 Robotic (Industrial) | `HBG2_BedRobotic` | `HBG2_BedRoboticDouble` | `HBG2_BedRoboticRoyal` | `HBG2_AnimalRobotic` |
+| 3 Cybernetic (Spacer) | `HBG2_BedCyber` | `HBG2_BedCyberDouble` | `HBG2_BedCyberRoyal` | `HBG2_AnimalCyber` |
+| Cheat | `HBG2_CheatBed` (hidden unless enabled) | `HBG2_CheatBedDouble` (royal double, hidden unless enabled) | | |
+
+Each bed carries `HBG2BedExtension { tier, form, isCheatBed }`. Settings are keyed by **tier**
+(1/2/3/cheat); double & royal share their tier's factors (only size/cost/comfort differ).
+
+**Research / availability:** beds gate directly on **vanilla** research — Herbal = `ComplexFurniture`,
+Robotic = `MicroelectronicsBasics`, Cyber = `Fabrication` (set on the tier-base abstracts + the animal beds);
+the cheat beds have no research (available as soon as enabled). The old per-mod research projects
+(`HBG2_HerbalBeds/RoboticBeds/CyberBeds`, the "Fast Regen" tree) were removed. The vanilla `HospitalBed` is
+pulled from the build menu by default via `DefMutator.ApplyVanillaHospitalBed` (settings toggle
+`disableVanillaHospitalBed`, default true) — same `designationCategory`-null + `CacheDesPanels` trick as the
+cheat-bed toggle, with the original category snapshotted so it restores when toggled off.
+
+## How each healing aspect is delivered
+
+- **Wounds/injuries 3/9/15×** — `Patch_Hediff_Injury_Heal` prefix multiplies the natural-heal `amount`
+  by `WoundFactor = settings.wound[tier] × bedQuality`. This is the **sole** wound multiplier;
+  `bed_healPerDay` stays at the vanilla hospital baseline of `10` so the realized factor equals the slider
+  (no double-count). Covers vanilla + every More Injuries `InjuryBase` hediff for free.
+- **More Injuries self-healers** — `Patch_HediffComp_SeverityPerDay` postfix multiplies only the
+  **negative** (healing) delta of that comp, so worsening/lethal conditions are never accelerated.
+- **Organ Failure** — handled transitively: we heal the organ-part injury faster → MIFB's failure hediff
+  derives its severity from part health and auto-removes. No MIFB dependency.
+- **Infections 2/5/10×** — `HBG2_HealMapComponent` pushes `WoundInfection` (+derived) severity down by
+  `infectionFactor × 0.7/day`. General diseases stay moderate via the `ImmunityGainSpeedFactor` stat.
+- **Surgery / tend / immunity** — vanilla bed stats (`SurgerySuccessChanceFactor`,
+  `MedicalTendQualityOffset`, `ImmunityGainSpeedFactor`), set per tier by `DefMutator` from the sliders.
+- **Quality scaling + Quality Factors compat** — custom Building StatDef `HBG2_HealRateFactor` carries a
+  `StatPart_Quality`, so the code factors (wound/infection) scale with quality natively (Legendary ≈ 2×).
+  Vanilla `SurgerySuccessChanceFactor`/`BedRestEffectiveness` also have native quality scaling;
+  `ImmunityGainSpeedFactor`/`MedicalTendQualityOffset` do **not**. Quality Factors auto-discovers any stat
+  with a `StatPart_Quality` and amplifies it **on top** — this is intentional (the user wants Legendary beds
+  to get even crazier with QF), so wound/infection effectively double-scale when QF is installed. The
+  advertised 3/9/15 are the **normal-quality** values.
+- **Permanent-injury cheat (Luciferium Edition)** — `HBG2_HealMapComponent`, when `luciHealPermanent` (or a
+  cheat bed) is active, does three things per scan:
+  1. **Strong cure of serious lasting conditions** (`DriveDownSerious`): drains severity of everything in
+     `HBG2Core.SeriousCurableDefs` at `factor × 6/day` (overpowers self-worsening like stroke's +2/day), then
+     removes it. That set is built once at startup from **every `RecipeDef.removesHediff` (bad, non-added-part)**
+     → Fracture, HemorrhagicStroke, SpinalCordParalysis, LungCollapse, vanilla HearingLoss… plus More Injuries'
+     **brain-damage symptoms** (matched by their shared `BrainDamageTreatmentProps_ModExtension`, resolved by
+     name) plus curated extras (vanilla `HeartAttack`). Auto-adapts to other injury mods.
+  2. **Cheat bed only** (`HandleCheatExtras`): restores the vital organ parts (Heart/Lung/Kidney/Liver — skips
+     bionic'd parts) so MIFB organ-failure + heart-arrest locks self-clear, force-removes the cardiac/clinical-
+     death lock hediffs (`CheatRemoveDefNames`, now incl. vanilla `HeartAttack`), and regrows the biggest limb.
+  3. **Slow LHM-style picker** (`TryHealOnePermanent`): one random permanent injury / scar / chronic disease on
+     a `10000 / WoundFactor`-tick cadence (→ 3/9/15× Luciferium), the cosmetic Luciferium flavour. Excludes the
+     serious set (handled by 1) and **never strips LHM's regrowing-limb hediff** (`HBG2Core.IsRegrowing`).
+  Acute non-surgical emergencies (active `CardiacArrest`, organ failure, clinical death) are **not** auto-cured
+  on the normal Luci-edition beds — only the cheat bed (via organ restore + lock clear) or normal treatment.
+- **Double/royal "effect for both"** — automatic: all levers are per-occupant (per-pawn Heal, per-pawn
+  immunity stat, per-pawn scan). Only `size (2,2)` is needed.
+- **Royal-bed recognition** — vanilla Royalty AND VFE Empire recognise a royal bed ONLY by exact ThingDef
+  defName in `RoyalTitleDef.bedroomRequirements` → `RoomRequirement_ThingAnyOf.things` (no tag/flag). So
+  `Patches/RoyalBedRecognition.xml` appends `HBG2_Bed{Herbal,Robotic,Cyber}Royal` + `HBG2_CheatBedDouble` to
+  every bedroom bed list (one `PatchOperationAdd`, `MayRequire` Royalty, covers VFEE titles too since they're
+  `RoyalTitleDef`). The royal variants also default `bed_defaultMedical=false` so a noble can actually OWN them
+  (a medical bed calls `RemoveAllOwners`); the medical toggle never affected recognition, only ownership.
+
+## Cheats (mod settings)
+
+`enableCheats` reveals: cost → vanilla bed cost (by form) **or** → 1 resource; construction skill → 1;
+Luciferium-edition permanent healing; enable cheat bed. `DefMutator` snapshots originals and restores on toggle-off.
+
+## Build
+
+`Source\build.ps1` (Roslyn `csc.exe`, refs the real game + Harmony DLLs). Pass `-Temp` if RimWorld is open.
+Ships no `0Harmony.dll`; depends on `brrainz.harmony`.
+
+## Textures
+
+Custom top-down bed sprites in `Textures/Things/HBG2/Beds/<defName>_{south,east,north}.png`, referenced per def via
+`texPath Things/HBG2/Beds/<defName>`, `Graphic_Multi` + **`Cutout`** shader (the sprites are full-colour with a
+transparent background — no `colorTwo`/mask tinting). Each tier reads at a glance: herbal = green cross/herbs,
+robotic = blue vitals screen + treatment arm, cyber = teal mechanite core; royals add ornate gold trim; the cheat
+beds are glowing gold archotech. `drawSize`: singles/cheat-single `(1.5,2)` (1×2, 192×256 = 3:4 aspect),
+doubles/royals/cheat-double `(2.05,2.05)` (2×2, 256×256). Animal beds use `Graphic_Single`.
+
+Pipeline: south frames generated by Codex's built-in `image_gen` ("Image 2") from the Fast Regen look as a style
+reference; **east = south rotated 90° CCW, north = 180°** (System.Drawing `Rotate270FlipNone` / `Rotate180FlipNone`),
+matching Fast Regen's proven per-direction convention (head/pillow: south=top, east=left, north=bottom; west is
+auto-mirrored from east by `Graphic_Multi`). Originals + the generator prompts live in repo `hbg2-tex/`.
