@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HBG2_BedHerbal.label>Kräuter-Genesungsbett</HBG2_BedHerbal.label>
-  <HBG2_BedHerbal.description>Ein medizinisches Bett, mit Heilkräutern ausgestopft. Wunden schließen sich schneller, kleine Infektionen verlieren das Interesse. Die Gen-2-Krankenpflege beginnt hier, mit einer Matratze. Genaue Werte stehen auf der Infokarte.</HBG2_BedHerbal.description>
+  <HBG2_BedHerbal.description>Ein medizinisches Bett, mit Heilkräutern gefüllt. Wunden schließen sich schneller, kleine Infektionen verlieren das Interesse. Die Gen-2-Krankenpflege beginnt hier, mit einer Matratze. Genaue Werte stehen auf der Infokarte.</HBG2_BedHerbal.description>
   <HBG2_BedHerbalDouble.label>Kräuter-Genesungsdoppelbett</HBG2_BedHerbalDouble.label>
   <HBG2_BedHerbalDouble.description>Das Kräuter-Genesungsbett für zwei Patienten. Jeder heilt so schnell wie im Einzelbett. Der zweite Patient ist der einzige Unterschied, und die zweite Rechnung.</HBG2_BedHerbalDouble.description>
   <HBG2_BedHerbalRoyal.label>Königliches Kräuter-Genesungsbett</HBG2_BedHerbalRoyal.label>

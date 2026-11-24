@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>Hospital Beds Gen 2 - Fast Regen in new</name>
+  <name>Hospital Beds Gen 2 – Fast Regen Medical Beds</name>
   <modVersion>2.0.0</modVersion>
   <author>juliusberger00</author>
   <packageId>juliusberger.hospitalbedsgen2</packageId>
@@ -52,10 +52,10 @@ Built on Fast Regen by DaLLaN. Thank you.
 
 == WHAT YOU GET ==
 - 12 beds in four build-menu buttons: Single, Double, Royal, Animal. Pick the tier, then the material.
-- Healing enforced by code and scaled by bed quality; the real numbers are on the info card.
+- Healing scales with bed quality; the real numbers are on the info card.
 - New single and double beds start as ward beds, royal beds stay personal; one letter explains it.
-- Anaesthesia, lactation and drug highs are never sped up, so surgery and RimWard keep their timing.
-- Vanilla research. The vanilla hospital bed is hidden (switchable).
+- Only injuries and illness heal faster; drugs, addiction, poisoning, starvation, anaesthesia and lactation keep vanilla speed.
+- Vanilla research; the vanilla hospital bed is hidden (switchable).
 
 == SETTINGS ==
 Settings with search and presets (Standard, Gentle, Strong); every factor per tier. Cheats, including the Archotech miracle bed, stay hidden until you ask. Old settings are taken over.
