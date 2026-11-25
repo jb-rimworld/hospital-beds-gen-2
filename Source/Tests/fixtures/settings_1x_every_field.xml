@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A 1.x settings file (HBG2Mod.ExposeData before 2.0) with every one of its 31 fields set away from the default.
-     jbmod HospitalBedsGen2 migrate-test --from Source/Tests/fixtures/settings_1x_every_field.xml: kit.migration must check 30 values
+     jbmod HospitalBedsGen2 migrate-test with this file as the old file (option "from"): kit.migration must check 30 values
      (luciHealPermanent is promoted in ExposeExtra onto healPermanent, which is True here as well). -->
 <SettingsBlock>
 	<ModSettings Class="HospitalBedsGen2.HBG2Settings">

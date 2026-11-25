@@ -133,7 +133,7 @@
     {"key": "hbg2.speedUpDrugRecovery", "section": "healing", "category": "What the bed speeds up", "kind": "Bool", "default": 0, "min": 0, "max": 1, "global": false, "legacy": "speedUpDrugAndPoisonRecovery"},
     {"key": "hbg2.buildMenuGroups", "section": "beds", "category": "Build menu", "kind": "Bool", "default": 1, "min": 0, "max": 1, "global": false, "legacy": "buildMenuGroups"},
     {"key": "hbg2.hideVanillaHospitalBed", "section": "beds", "category": "Build menu", "kind": "Bool", "default": 1, "min": 0, "max": 1, "global": false, "legacy": "disableVanillaHospitalBed"},
-    {"key": "hbg2.newBedsMedical", "section": "beds", "category": "New beds", "kind": "Bool", "default": 1, "min": 0, "max": 1, "global": false, "legacy": "newBedsStartMedical"},
+    {"key": "hbg2.newBedsMedical", "section": "beds", "category": "New beds", "kind": "Bool", "default": 1, "min": 0, "max": 1, "global": false, "legacy": "bedsOwnableByDefault"},
     {"key": "hbg2.colourByRole", "section": "beds", "category": "Look and information", "kind": "Bool", "default": 1, "min": 0, "max": 1, "global": false, "legacy": "colourBedsByRole"},
     {"key": "hbg2.inspectReadout", "section": "beds", "category": "Look and information", "kind": "Bool", "default": 1, "min": 0, "max": 1, "global": false, "legacy": "inspectReadout"},
     {"key": "hbg2.firstBedLetter", "section": "beds", "category": "Look and information", "kind": "Bool", "default": 1, "min": 0, "max": 1, "global": false, "legacy": "firstBedLetter"},
