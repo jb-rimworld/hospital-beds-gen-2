@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A 1.x settings file (HBG2Mod.ExposeData before 2.0) with every one of its 31 fields set away from the default.
+     jbmod HospitalBedsGen2 migrate-test --from Source/Tests/fixtures/settings_1x_every_field.xml: kit.migration must check 30 values
+     (luciHealPermanent is promoted in ExposeExtra onto healPermanent, which is True here as well). -->
+<SettingsBlock>
+	<ModSettings Class="HospitalBedsGen2.HBG2Settings">
+		<wound0>4.5</wound0><infection0>2.5</infection0><immunity0>2.5</immunity0><surgery0>1.2</surgery0><tend0>0.2</tend0>
+		<wound1>10</wound1><infection1>6</infection1><immunity1>3.5</immunity1><surgery1>1.35</surgery1><tend1>0.35</tend1>
+		<wound2>20</wound2><infection2>12</infection2><immunity2>6</immunity2><surgery2>1.6</surgery2><tend2>0.6</tend2>
+		<wound3>150</wound3><infection3>120</infection3><immunity3>60</immunity3><surgery3>12</surgery3><tend3>6</tend3>
+		<disableVanillaHospitalBed>False</disableVanillaHospitalBed>
+		<colourBedsByRole>False</colourBedsByRole>
+		<healPermanent>True</healPermanent>
+		<cooperateWithExternalLuci>False</cooperateWithExternalLuci>
+		<bedsOwnableByDefault>True</bedsOwnableByDefault>
+		<enableCheats>True</enableCheats>
+		<costNormalBed>True</costNormalBed>
+		<costOneResource>True</costOneResource>
+		<skillToOne>True</skillToOne>
+		<luciHealPermanent>True</luciHealPermanent>
+		<enableCheatBed>True</enableCheatBed>
+	</ModSettings>
+</SettingsBlock>
