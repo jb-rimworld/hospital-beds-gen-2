@@ -10,12 +10,12 @@ namespace HospitalBedsGen2
     //   1. Wound-infection clearing (severity pushed down, scaled by the bed's infection factor).
     //   2. The optional "Luciferium Edition" cure of permanent injuries / scars / chronic diseases,
     //      and (cheat bed only) missing-limb regrowth + clinical-death unlock.
-    // MapComponents are auto-instantiated by RimWorld; no def needed. It holds no saved state and is kept out of saves
-    // (Patch_MapSaveWithoutHealComponent), so a save without Gen 2 beds loads cleanly after the mod is removed. The class name stays:
-    // saves of 1.x contain it.
-    public class HBG2_HealMapComponent : MapComponent
+    // Driven by HBG2Mod.OnTick (the framework's game component), not by a MapComponent of our own: a save names no class of this mod.
+    // The only state is a transient per-pawn countdown per map; the framework's MapData reset forgets a map's countdowns when the map is
+    // created, loaded or removed (HBG2Mod.Register).
+    internal static class HBG2HealScan
     {
-        private const int ScanInterval = 200;                  // ticks between scans
+        private const int ScanInterval = 200;                  // ticks between scans of one map
         private const float InfectionBasePerDay = 0.7f;        // base infection recovery rate, scaled by factor
         private const float TicksPerDayF = 60000f;
         private const int LuciBaseInterval = 5000;             // ticks per permanent-heal event at factor 1 (~2h)
@@ -24,74 +24,73 @@ namespace HospitalBedsGen2
         private const float SeriousCurePerDay = 6f;            // base severity drained/day from serious conditions
                                                                // (×factor; overpowers stroke's +2/day ramp etc.)
 
-        // Transient per-pawn countdown for the permanent-heal cadence (not serialized; just re-primes on load).
-        // Kept outside the component (per map id), so the component carries no fields at all: it is never saved, and a field-free
-        // component also means the save fingerprint has nothing transient to compare.
-        private static readonly Dictionary<int, Dictionary<Pawn, int>> countdowns = new Dictionary<int, Dictionary<Pawn, int>>();
+        // Transient per-pawn countdown for the permanent-heal cadence (never saved; re-primes after a load), per Map object.
+        private static readonly Dictionary<Map, Dictionary<Pawn, int>> countdowns = new Dictionary<Map, Dictionary<Pawn, int>>();
         private static readonly List<Pawn> pruneBuffer = new List<Pawn>();
-        private Dictionary<Pawn, int> permCountdown
+        private static Dictionary<Pawn, int> CountdownsOf(Map map)
         {
-            get
-            {
-                if (!countdowns.TryGetValue(map.uniqueID, out var d)) countdowns[map.uniqueID] = d = new Dictionary<Pawn, int>();
-                return d;
-            }
+            if (!countdowns.TryGetValue(map, out var d)) countdowns[map] = d = new Dictionary<Pawn, int>();
+            return d;
         }
 
-        public override void MapRemoved() => countdowns.Remove(map.uniqueID);
+        // MapData reset: a map was created, is about to be loaded, or was removed.
+        internal static void ForgetMap(Map map) { if (map != null) countdowns.Remove(map); }
 
-        // A new Game object (new game or load): map ids start again, so old countdowns must go.
+        // A new Game object (SaveData reset): nothing of the last game may survive.
         internal static void ResetAll() { countdowns.Clear(); pruneBuffer.Clear(); }
+
+        // Countdowns held right now (tests: the reset really forgets).
+        internal static int CountdownMaps => countdowns.Count;
 
         // Scans that passed the "map has Gen 2 beds" early-out (diagnosis and the perf test).
         public static int ScansWithBeds;
 
-        public HBG2_HealMapComponent(Map map) : base(map) { }
-
-        public override void MapComponentTick()
+        // Every tick from HBG2Mod.OnTick: each map is scanned every 200 ticks, staggered by the map's hash like a MapComponent tick.
+        internal static void Tick()
         {
-            if (!map.IsHashIntervalTick(ScanInterval)) return;
-            Scan();
+            var maps = Find.Maps;
+            if (maps == null) return;
+            for (int i = 0; i < maps.Count; i++)
+            {
+                var map = maps[i];
+                if (map != null && map.IsHashIntervalTick(ScanInterval)) Scan(map);
+            }
         }
 
-        // One scan (tests call it directly). The pawn loop runs inside the framework's error fence: an exception (another mod's hediff,
-        // a broken pawn) is logged once, the game goes on, and three in a row pause Healing with a letter that says so.
-        internal void Scan()
+        // One scan of a map (tests call it directly). The pawn loop runs inside the framework's error fence: an exception (another mod's
+        // hediff, a broken pawn) is logged once, the game goes on, and three in a row pause Healing with a letter that says so.
+        internal static void Scan(Map map)
         {
             // Healing switched off: Gen 2 beds heal like vanilla hospital beds, the scan has nothing to do.
-            if (!HBG2Features.HealingOn) { if (permCountdown.Count > 0) permCountdown.Clear(); return; }
+            if (!HBG2Features.HealingOn) { ForgetMap(map); return; }
 
             // Periodically drop stale countdown entries for pawns that left / died.
             // (2400 is a multiple of ScanInterval so the nested hash-interval actually fires.)
-            if (permCountdown.Count > 0 && map.IsHashIntervalTick(2400))
+            if (countdowns.TryGetValue(map, out var cds) && cds.Count > 0 && map.IsHashIntervalTick(2400))
             {
                 pruneBuffer.Clear();
-                foreach (var kv in permCountdown)
+                foreach (var kv in cds)
                 {
                     Pawn p = kv.Key;
                     if (p == null || p.Dead || !p.Spawned || p.Map != map) pruneBuffer.Add(p);
                 }
-                for (int i = 0; i < pruneBuffer.Count; i++) permCountdown.Remove(pruneBuffer[i]);
+                for (int i = 0; i < pruneBuffer.Count; i++) cds.Remove(pruneBuffer[i]);
             }
 
             // Early-out: a map without any Gen 2 bed costs one dictionary lookup per bed def every 200 ticks.
-            if (!HBG2Core.MapHasGen2Bed(map))
-            {
-                if (permCountdown.Count > 0) permCountdown.Clear();
-                return;
-            }
+            if (!HBG2Core.MapHasGen2Bed(map)) { ForgetMap(map); return; }
             ScansWithBeds++;
 
             var k = HBG2Features.K;
-            if (k != null) k.Run(HBG2Settings.Healing, "heal scan", ScanPawns);   // one small delegate per scan of a map with beds
-            else ScanPawns();
+            if (k != null) k.Run(HBG2Settings.Healing, "heal scan", () => ScanPawns(map));   // one small delegate per scan of a map with beds
+            else ScanPawns(map);
         }
 
 #if JB_TESTS
-        internal static bool testThrowOnce;   // hbg2.heal: proves the fence
+        internal static bool testThrowOnce;   // hbg2.fence: proves the fence
 #endif
 
-        private void ScanPawns()
+        private static void ScanPawns(Map map)
         {
 #if JB_TESTS
             if (testThrowOnce) { testThrowOnce = false; throw new System.InvalidOperationException("[JBTEST-EXPECTED] heal scan fence test"); }
@@ -111,12 +110,12 @@ namespace HospitalBedsGen2
                 bool luciOn = cheatBed || HBG2Features.IsOn(HBG2Area.PermanentCure);
                 if (luciOn)
                 {
-                    HandlePermanent(pawn, bed, cheatBed);
+                    HandlePermanent(map, pawn, bed, cheatBed);
                 }
             }
         }
 
-        private void HandleInfections(Pawn pawn, Building_Bed bed)
+        private static void HandleInfections(Pawn pawn, Building_Bed bed)
         {
             float factor = HBG2Core.InfectionFactor(bed);
             if (factor <= 1f) return;
@@ -144,7 +143,7 @@ namespace HospitalBedsGen2
             }
         }
 
-        private void HandlePermanent(Pawn pawn, Building_Bed bed, bool cheatBed)
+        private static void HandlePermanent(Map map, Pawn pawn, Building_Bed bed, bool cheatBed)
         {
             float factor = Mathf.Max(1f, HBG2Core.WoundFactor(bed));
 
@@ -167,6 +166,7 @@ namespace HospitalBedsGen2
             {
                 int interval = Mathf.Max(60, (int)(LuciBaseInterval / factor));
                 int cd;
+                var permCountdown = CountdownsOf(map);
                 if (!permCountdown.TryGetValue(pawn, out cd)) cd = interval;
                 cd -= ScanInterval;
                 if (cd <= 0)
@@ -231,7 +231,7 @@ namespace HospitalBedsGen2
             if (part != null) pawn.health.RestorePart(part);
         }
 
-        private void TryHealOnePermanent(Pawn pawn)
+        private static void TryHealOnePermanent(Pawn pawn)
         {
             // Permanent injuries / scars / chronic + extra internistic conditions (both cheat & Luci-edition).
             var candidates = pawn.health.hediffSet.hediffs.Where(IsCurable).ToList();
@@ -321,5 +321,17 @@ namespace HospitalBedsGen2
             }
             return best;
         }
+    }
+}
+
+namespace HospitalBedsGen2
+{
+    // The 1.x MapComponent. 1.x saves contain "<li Class="HospitalBedsGen2.HBG2_HealMapComponent" />" in every map (it never had
+    // fields), so the class must exist for those saves to load. Registered as a legacy component (HBG2Mod.Register): the framework never
+    // writes it again and drops the instances after the load. RimWorld still creates one for a map generated mid-game until the next
+    // save strips it, so it does nothing at all.
+    public class HBG2_HealMapComponent : MapComponent
+    {
+        public HBG2_HealMapComponent(Map map) : base(map) { }
     }
 }

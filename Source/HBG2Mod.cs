@@ -29,8 +29,14 @@ namespace HospitalBedsGen2
         protected override void Register(KitRegistry r)
         {
             HBG2Settings.Register(r);
+            // Per-save and per-map state lives in the framework's components: a save names no class of this mod.
             r.SaveData(HBG2SaveData.Expose, HBG2SaveData.Reset);
+            r.MapData(null, HBG2HealScan.ForgetMap);              // nothing saved per map; the reset forgets the scan's countdowns
+            r.LegacyComponent(typeof(HBG2_HealMapComponent));    // in every map of a 1.x save (no fields): read, never written again
         }
+
+        // The heal scan (wound infections, scar cure, miracle bed), every map every 200 ticks.
+        protected override void OnTick(int ticksGame) => HBG2HealScan.Tick();
 
         protected override void OnDefsLoaded()
         {

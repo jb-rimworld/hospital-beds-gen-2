@@ -10,7 +10,7 @@ namespace HospitalBedsGen2
     {
         internal static bool firstBedLetterShown;
 
-        internal static void Reset() { firstBedLetterShown = false; HBG2_HealMapComponent.ResetAll(); }
+        internal static void Reset() { firstBedLetterShown = false; HBG2HealScan.ResetAll(); }
 
         internal static void Expose() => Scribe_Values.Look(ref firstBedLetterShown, "firstBedLetterShown", false, true);   // forceSave: an empty node would read as "no data"
 
@@ -54,7 +54,7 @@ namespace HospitalBedsGen2
             {
                 int beds = 0;
                 foreach (var m in Find.Maps) foreach (var d in HBG2Core.BedDefs) beds += m.listerThings.ThingsOfDef(d).Count;
-                yield return "Gen 2 beds in this game: " + beds + ", first-bed letter shown: " + HBG2SaveData.firstBedLetterShown + ", heal scans with beds so far: " + HBG2_HealMapComponent.ScansWithBeds;
+                yield return "Gen 2 beds in this game: " + beds + ", first-bed letter shown: " + HBG2SaveData.firstBedLetterShown + ", heal scans with beds so far: " + HBG2HealScan.ScansWithBeds;
             }
         }
     }
