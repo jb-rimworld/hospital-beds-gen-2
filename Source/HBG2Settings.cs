@@ -76,7 +76,10 @@ namespace HospitalBedsGen2
             r.Section(Healing, "Healing",
                 "Gen 2 beds heal wounds, infections and diseases faster and can cure old scars. Off: Gen 2 beds heal like a vanilla hospital bed.");
             r.Section(Beds, "Beds",
-                "The beds in the build menu, how new beds start, colours, the inspect readout and the first-bed letter. Off: no new Gen 2 beds can be placed; built ones keep healing.");
+                "The beds in the build menu, how new beds start, colours, the inspect readout and the first-bed letter. Off: no new Gen 2 beds can be placed; built ones keep healing.")
+                // "Prepare for removal": Gen 2 beds are things of this mod's defs, the one thing of ours a save holds. Every one goes (placed,
+                // minified, blueprints, frames, carried, in caravans); placed beds drop their materials like a deconstruction.
+                .WithRemoval(rep => KitRemoval.RemoveThings(d => HBG2Core.IsGen2Bed(d) || (d.modContentPack != null && d.modContentPack == kit.Content), rep));
             r.Section(Cheats, "Cheats",
                 "Cheaper or easier building and the Archotech miracle bed. Off: the cheats stop; miracle beds already built keep working unless switched-off sections also stop working.")
                 .AvailableWhen(() => kit.GetBool(ShowCheats), "Hidden. Tick \"Show cheat options\" on the General page.");
@@ -112,7 +115,7 @@ namespace HospitalBedsGen2
                 .InGroup("Build menu").Legacy("disableVanillaHospitalBed");
             r.Bool(Beds, NewBedsMedical, true, "New single and double beds start as ward beds",
                 "Newly built single and double Gen 2 beds are medical beds (patients only, nobody owns them); off, they start as personal beds. Existing beds never change.")
-                .InGroup("New beds").Legacy("bedsOwnableByDefault", v => 1f - v);   // 1.x "Tier beds are ownable by default" (default on) is the inverse
+                .InGroup("New beds").LegacyInverted("bedsOwnableByDefault");   // 1.x "Tier beds are ownable by default" (default on) is the inverse
             r.Bool(Beds, ColourByRole, true, "Colour beds by role",
                 "Tints Gen 2 mattresses like vanilla bed sheets: medical blue, normal green, slave yellow, prisoner orange.")
                 .InGroup("Look and information").Legacy("colourBedsByRole");
@@ -157,7 +160,8 @@ namespace HospitalBedsGen2
             r.Compat("More Injuries (Continued)", "th3fr3d.extendedinjuries", "Fractures, concussions and other self-healing conditions mend faster; brain damage is cured with the scar setting.");
             r.Compat("More Injuries: Organ Failure", "wenders.moreinjuries.organbridge", "Organ failure recovers faster; the miracle bed clears cardiac-arrest locks.");
             r.Compat("Quality Factors", "rsev.qualityfactors", "Bed quality scales the healing factors further.")
-                .HealthyWhen(() => HBG2Core.QualityScalingIntact);   // FW-REQUEST 8: no way to test Quality Factors' own piece
+                .HealthyWhenType("QualityFactors.QualityFactorsMod")      // QF's own assembly is loaded (its Mod class, QF source 1.5)
+                .HealthyWhen(() => HBG2Core.QualityScalingIntact);        // and our stat still carries the quality part QF rewrites
             r.Compat("Vanilla Factions Expanded - Empire", "oskarpotocki.vfe.empire", "Royal Gen 2 beds count as royal beds for its titles too.");
             KitKnown.Declare(kit, KitTags.ChangesMedical);
 

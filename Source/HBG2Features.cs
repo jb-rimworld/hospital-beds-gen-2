@@ -1,5 +1,3 @@
-using System.Linq;
-using HarmonyLib;
 using JBFramework;
 using RimWorld;
 using UnityEngine;
@@ -78,24 +76,8 @@ namespace HospitalBedsGen2
         // Does a bed of this tier heal with its Gen 2 values right now (healing on; a miracle bed also needs MiracleWorks)?
         public static bool TierActive(int idx) => HealingOn && (idx != 3 || MiracleWorks);
 
-        // FW-REQUEST: KitMaterialMenu has no "is the shared patch applied?" query. The groups must stay off when it is missing
-        // (a bed picked from a dropdown would otherwise skip the material menu), so we look for the framework's postfix ourselves.
-        static int patchCheckFrame = -1000; static bool patchCached = true;
-        public static bool MaterialMenuPatched
-        {
-            get
-            {
-                if (Time.frameCount - patchCheckFrame < 600 && patchCheckFrame >= 0) return patchCached;
-                patchCheckFrame = Time.frameCount;
-                try
-                {
-                    var target = AccessTools.Method(typeof(Designator_Dropdown), "GetDesignatorSelectAction", new[] { typeof(Event), typeof(Designator) });
-                    var info = target == null ? null : Harmony.GetPatchInfo(target);
-                    patchCached = info != null && info.Postfixes.Any(p => p.PatchMethod?.DeclaringType?.Name == "Patch_KitDropdownMaterialMenu");
-                }
-                catch { patchCached = false; }
-                return patchCached;
-            }
-        }
+        // The framework's shared dropdown patch opens the material menu after a pick; without it a bed picked from a dropdown would skip
+        // the menu, so the groups stay off and the flat buttons are used.
+        public static bool MaterialMenuPatched => KitMaterialMenu.Active;
     }
 }
