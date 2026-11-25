@@ -913,7 +913,7 @@ namespace HospitalBedsGen2.Tests
             var walker = map.mapPawns.FreeColonists.Skip(1).FirstOrDefault();
             if (walker != null)
             {
-                var b = T.SpawnBed(t, T.Def("HBG2_BedCybernetic"), ThingDefOf.Steel);
+                var b = T.SpawnBed(t, T.Def("HBG2_BedCyber"), ThingDefOf.Steel);
                 if (b == null) yield break;
                 var mini = b.MakeMinified();
                 caravan = CaravanMaker.MakeCaravan(new[] { walker }, Faction.OfPlayer, map.Tile, true);

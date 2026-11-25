@@ -52,7 +52,7 @@ Built on Fast Regen by DaLLaN. Thank you.
 Search, presets, every factor per tier. Cheats stay hidden until you ask. Old settings carry over.
 
 == COMPATIBILITY ==
-- Needs Harmony and JB Framework.
+- Needs Harmony and JB Framework. If JB Framework is missing, the game offers to install it.
 - Royalty, VFE Empire: royal beds count. Ideology: sleep accelerator. Biotech: birth ritual bonus.
 - Works with RimWard, More Injuries, Luci Heals More, Luciferium Overhaul, Quality Factors (optional).
 - Safe to add mid-game. Before removing: Mod settings, Beds, "Prepare for removal" (beds out, materials back), save: no errors. Unprepared: red load errors for each missing bed, the beds vanish, the colony plays on.

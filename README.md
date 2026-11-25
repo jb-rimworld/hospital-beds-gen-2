@@ -2,6 +2,8 @@
 
 Source: https://github.com/jb-rimworld/hospital-beds-gen-2 (MIT, see `LICENSE`). Steam Workshop: 3819558164. Needs Harmony and
 JB Framework on RimWorld 1.7 and 1.6 (1.6: the same source built against Krafs.Rimworld.Ref 1.6.4871, compile-only, best effort).
+When JB Framework is missing, the game offers to install it: without the framework only a tiny guard assembly loads (`Guard/`,
+`LoadFolders.xml` gates every other folder on `juliusberger.jbframework`), and one window at the main menu offers the install and a restart.
 
 Spiritual successor to "Fast regen" (DaLLaN, workshop 943925765), rebuilt as a Harmony mod so the
 healing is **guaranteed by code** instead of being a stat other mods dilute.
@@ -98,8 +100,9 @@ restores exactly on toggle-off.
 ## Build
 
 `JBFramework/tools/jbmod HospitalBedsGen2 build` (1.7, then 1.6 compile-only; `Source/HospitalBedsGen2.csproj` imports
-`JBFramework/build/JBMod.props`). 1.6 loads `Common` + `1.6` (the frozen 1.x state of 24.11.2026 lives in git, commit a13b7db). In-game suites: `jbmod HospitalBedsGen2 test all` (suites `hbg2.*`
-in `Source/Tests`, compiled only with JB_TESTS). German settings texts: `python3 -I Source/tools/german_settings.py` after
+`JBFramework/build/JBMod.props`; `<JBGuard>true</JBGuard>` makes the same build write `Guard/<version>/Assemblies/HospitalBedsGen2.Guard.dll`
+and `Guard/Languages`: commit the whole `Guard` folder). With the framework 1.6 loads `Common` + `1.6`, without it `Guard` + `Guard/1.6` (the frozen 1.x state of 24.11.2026 lives in git, commit a13b7db). In-game suites: `jbmod HospitalBedsGen2 test all` (suites `hbg2.*`
+in `Source/Tests`, compiled only with JB_TESTS); without the framework: `jbmod HospitalBedsGen2 noframework` (`JB_UI_SHOTS=1`, `GAME_LANG=German`). German settings texts: `python3 -I Source/tools/german_settings.py` after
 `jbmod HospitalBedsGen2 lang --refresh`. Ships no `0Harmony.dll` and no `JBFramework.dll`.
 
 ## Textures

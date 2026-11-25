@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2.0.0 (2026-11-25)
-- Needs JB Framework now, on RimWorld 1.7 and 1.6. RimWorld 1.6 gets the same 2.0 version. Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested.
+- Needs JB Framework now, on RimWorld 1.7 and 1.6. If JB Framework is missing, the game offers to install it and restarts once; until then this mod stays switched off, so nothing of it breaks. RimWorld 1.6 gets the same 2.0 version. Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested.
 - New settings window with search: Overview with presets (Standard, Gentle, Strong) and switches for Healing and Beds, then one page each for Healing, Beds, Compatibility and Diagnosis. Your old settings are taken over on the first start (a backup of the old file is kept).
 - Cheats stay hidden until you tick "Show cheat options" on the General page.
 - The Compatibility page checks that Quality Factors is really loaded and that bed quality still scales the healing.
