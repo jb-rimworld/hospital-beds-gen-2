@@ -43,22 +43,22 @@ Built on Fast Regen by DaLLaN. Thank you.
 
 == WHAT YOU GET ==
 - 12 beds in four build-menu buttons (Single, Double, Royal, Animal): pick tier, then material.
-- Bed quality scales healing; the info card shows the numbers.
+- Bed quality scales healing; the info card shows how much.
 - New single and double beds start as ward beds; one letter explains it.
 - Only injuries and illness heal faster; drugs, poisoning, anaesthesia and lactation keep vanilla speed.
 - Vanilla research; the vanilla hospital bed is hidden (switchable).
 
 == SETTINGS ==
-Search, presets, every factor per tier. Cheats stay hidden until you ask. Old settings carry over.
+Search, presets, every factor per tier. Cheats hidden until you ask. Old settings carry over.
 
 == COMPATIBILITY ==
 - Needs Harmony and JB Framework. If JB Framework is missing, the game offers to install it.
 - Royalty, VFE Empire: royal beds count. Ideology: sleep accelerator. Biotech: birth ritual bonus.
 - Works with RimWard, More Injuries, Luci Heals More, Luciferium Overhaul, Quality Factors (optional).
-- Safe to add mid-game. Before removing: Mod settings, Beds, "Prepare for removal" (beds out, materials back), save: no errors. Unprepared: red load errors for each missing bed, the beds vanish, the colony plays on.
+- Safe to add mid-game. Before removing: Mod settings, Beds, "Prepare for removal" (beds out, materials back), save: no errors. Unprepared: red load errors per missing bed, the colony plays on.
 - Multiplayer: not supported.
 
-Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested.
+Tested on RimWorld 1.7; the 1.6 build is best effort and untested.
 
 Source: https://github.com/jb-rimworld/hospital-beds-gen-2 (MIT). Made with the help of Claude Code.</description>
 </ModMetaData>
