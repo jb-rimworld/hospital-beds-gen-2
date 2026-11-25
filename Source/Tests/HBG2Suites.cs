@@ -908,6 +908,9 @@ namespace HospitalBedsGen2.Tests
             int left = SaveDigest.Beds(map).Count() + map.listerThings.AllThings.Count(x => HBG2Core.IsGen2Bed(x.def) || HBG2Core.IsGen2Bed(x.def.entityDefToBuild as ThingDef));
             t.Check(before > 0 && left == 0, "prepare for removal: " + before + " beds before, " + left + " Gen 2 things left (placed, minified, in inventories, blueprints, frames)");
             t.Check(report.Count > 0, "the step wrote a report line");
+            var heldAll = new List<Thing>(); ThingOwnerUtility.GetAllThingsRecursively(map, heldAll, true);
+            int empty = heldAll.OfType<MinifiedThing>().Count(m => !m.Destroyed && m.InnerThing == null);
+            t.Check(empty == 0, "no empty minified package left behind (" + empty + "): a packed bed in an inventory went as a whole");
             int wood1 = map.listerThings.ThingsOfDef(ThingDefOf.WoodLog).Sum(x => x.stackCount);
             t.Check(wood1 > wood0, "placed beds dropped their materials like a deconstruction (wood " + wood0 + " -> " + wood1 + ")");
             t.Check(map.mapPawns.FreeColonists.All(p => p.ownership?.OwnedBed == null || !HBG2Core.IsGen2Bed(p.ownership.OwnedBed.def)), "no colonist still owns a Gen 2 bed");

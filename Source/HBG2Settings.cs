@@ -79,7 +79,7 @@ namespace HospitalBedsGen2
                 "The beds in the build menu, how new beds start, colours, the inspect readout and the first-bed letter. Off: no new Gen 2 beds can be placed; built ones keep healing.")
                 // "Prepare for removal": Gen 2 beds are things of this mod's defs, the one thing of ours a save holds. Every one goes (placed,
                 // minified, blueprints, frames, carried, in caravans); placed beds drop their materials like a deconstruction.
-                .WithRemoval(rep => KitRemoval.RemoveThings(d => HBG2Core.IsGen2Bed(d) || (d.modContentPack != null && d.modContentPack == kit.Content), rep));
+                .WithRemoval(rep => HBG2Removal.Prepare(rep, kit));
             r.Section(Cheats, "Cheats",
                 "Cheaper or easier building and the Archotech miracle bed. Off: the cheats stop; miracle beds already built keep working unless switched-off sections also stop working.")
                 .AvailableWhen(() => kit.GetBool(ShowCheats), "Hidden. Tick \"Show cheat options\" on the General page.");

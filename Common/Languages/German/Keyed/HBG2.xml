@@ -28,4 +28,6 @@
   <HBG2.Letter.Body.Personal.RimWard>{0} heilt Wunden und Infektionen schneller als ein normales Bett, bei jedem, der darin ruht.\n\nGen-2-Einzel- und Doppelbetten werden als persönliche Betten gebaut: Der Besitzer schläft und heilt dort. Für eine Station stelle den Knopf „Nutzung“ des Betts auf Patient. Königliche Betten werden als persönliche Betten gebaut.\n\nGenaue Heilungswerte stehen auf der Infokarte und in den Mod-Optionen.</HBG2.Letter.Body.Personal.RimWard>
   <HBG2.ResearchNote>Auch für Vitalmonitore nötig. Solange Hospital Beds Gen 2 das Vanilla-Krankenbett ausblendet, übernehmen dessen Genesungsbetten diese Rolle.</HBG2.ResearchNote>
   <HBG2.Gate.Off>Dieses Bett ist in den Einstellungen von Hospital Beds Gen 2 abgeschaltet.</HBG2.Gate.Off>
+  <HBG2.Removal.Held>{0} verpackte Betten aus Inventaren und Karawanen entfernt</HBG2.Removal.Held>
+  <HBG2.Removal.HeldFailed>Verpackte Betten konnten nicht entfernt werden: {0}</HBG2.Removal.HeldFailed>
 </LanguageData>
