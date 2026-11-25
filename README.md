@@ -1,5 +1,8 @@
 # Hospital Beds Gen 2 — dev notes
 
+Source: https://github.com/jb-rimworld/hospital-beds-gen-2 (MIT, see `LICENSE`). Steam Workshop: 3819558164. Needs Harmony and
+JB Framework on RimWorld 1.7; the frozen 1.6 build needs only Harmony.
+
 Spiritual successor to "Fast regen" (DaLLaN, workshop 943925765), rebuilt as a Harmony mod so the
 healing is **guaranteed by code** instead of being a stat other mods dilute.
 
@@ -33,7 +36,7 @@ No architect category is rebuilt for that (only the build-menu grouping switch r
   **negative** (healing) delta of that comp, so worsening/lethal conditions are never accelerated.
 - **Organ Failure** — handled transitively: we heal the organ-part injury faster → MIFB's failure hediff
   derives its severity from part health and auto-removes. No MIFB dependency.
-- **Infections 2/5/10×** — `HBG2_HealMapComponent` pushes `WoundInfection` (+derived) severity down by
+- **Infections 2/5/10×** — `HBG2HealScan` (every map every 200 ticks, driven by `HBG2Mod.OnTick`) pushes `WoundInfection` (+derived) severity down by
   `infectionFactor × 0.7/day`. General diseases stay moderate via the `ImmunityGainSpeedFactor` stat.
 - **Surgery / tend / immunity** — vanilla bed stats (`SurgerySuccessChanceFactor`,
   `MedicalTendQualityOffset`, `ImmunityGainSpeedFactor`), set per tier by `DefMutator` from the sliders.
@@ -44,7 +47,7 @@ No architect category is rebuilt for that (only the build-menu grouping switch r
   with a `StatPart_Quality` and amplifies it **on top** — this is intentional (the user wants Legendary beds
   to get even crazier with QF), so wound/infection effectively double-scale when QF is installed. The
   advertised 3/9/15 are the **normal-quality** values.
-- **Permanent-injury cheat (Luciferium Edition)** — `HBG2_HealMapComponent`, when `luciHealPermanent` (or a
+- **Permanent-injury cheat (Luciferium Edition)** — `HBG2HealScan`, when `luciHealPermanent` (or a
   cheat bed) is active, does three things per scan:
   1. **Strong cure of serious lasting conditions** (`DriveDownSerious`): drains severity of everything in
      `HBG2Core.SeriousCurableDefs` at `factor × 6/day` (overpowers self-worsening like stroke's +2/day), then
@@ -75,6 +78,20 @@ Settings run on JB Framework (`HBG2Settings.Register`): sections Healing, Beds, 
 `hbg2.showCheats`). Cheats: cost → vanilla bed cost (by form) **or** → 1 resource; construction skill → 1; the Archotech
 miracle bed. `DefMutator` writes every def change through `KitDefEdits` (groups healing/beds/cheats/groups/research) and
 restores exactly on toggle-off.
+
+## Saves and removal
+
+- A save names no class of this mod. Per-save state (the first-bed letter flag) is the framework's `SaveData`; the heal scan keeps only
+  transient countdowns, forgotten through the framework's `MapData` reset. The 1.x `HBG2_HealMapComponent` (no fields; one per map in
+  1.x saves) is a `LegacyComponent`: an empty class, read from old saves, never written again.
+- What a save does hold: Gen 2 beds (things of this mod's defs). "Prepare for removal" (Beds section, Mod settings > Hospital Beds Gen 2 >
+  Diagnosis) removes every one of them (placed ones drop their materials like a deconstruction, minified ones, blueprints, frames,
+  carried and caravan cargo) and switches the Beds section off. After that and a save, the mod can be removed without an error of ours.
+- Removed without preparing: vanilla reports each missing bed def once while loading and drops the beds; colonists sleep on the floor
+  or in other beds, nothing else breaks (proven by `jbmod HospitalBedsGen2 removal`).
+- Tests: `jbmod HospitalBedsGen2 saveload hbg2_sl --build hbg2.saveprep --load hbg2.savecheck`, then `removal hbg2_sl` (unprepared) and
+  `removal hbg2_prepared --build hbg2.saveprep,hbg2.prepremoval` (prepared). Old saves: suite `hbg2.oldsave` loaded on a save of an older
+  build.
 
 ## Build
 

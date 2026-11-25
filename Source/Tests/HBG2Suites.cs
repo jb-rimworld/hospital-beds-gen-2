@@ -632,10 +632,13 @@ namespace HospitalBedsGen2.Tests
     }
 
     // Review finding 14: the heal scan is fenced. It provokes one error on purpose, marked as expected for the harness and jbmod's probe.
+    // Explicit only (`jbmod HospitalBedsGen2 test hbg2.fence`): kit.smoke's "no error in the logs of the mod" check counts the mod log's
+    // error count without the expected ones, so in `test all` the provoked error would fail kit.smoke (FW request "After the freeze" 1).
     sealed class FenceSuite : KitTestSuite
     {
         public override string Name => "hbg2.fence";
         public override string Section => HBG2Settings.Healing;
+        public override bool ExplicitOnly => true;
         public override IEnumerable<int> Run(TestContext t)
         {
             var bed = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), ThingDefOf.WoodLog);
@@ -840,6 +843,76 @@ namespace HospitalBedsGen2.Tests
             }
             yield return 600;
             t.CheckNoRedErrors(mark, "reinstalling and 600 ticks with every bed: no red error of ours");
+        }
+    }
+
+    // An OLD save loaded into this build (a 1.x save with the old map component in every map, or a save of the 2.0 head before the
+    // framework's MapData): beds come back, the legacy component is dropped, a save made now names no class of this mod. When the old run
+    // left its with-beds digest (label hbg2_withbeds…, digest format of that head), the beds are compared field for field.
+    sealed class OldSaveSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.oldsave";
+        public override bool ExplicitOnly => true;
+        public override bool KeepsLoadedGame => true;
+        public override int MaxTicks => 8000;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var map = t.Map;
+            int mark = t.Mark();
+            t.Check(t.Phase == 2, "a game loaded from an old save (" + t.LoadedSave + ")");
+            var beds = map.listerBuildings.allBuildingsColonist.OfType<Building_Bed>().Where(b => HBG2Core.IsGen2Bed(b.def)).OrderBy(b => b.thingIDNumber).ToList();
+            t.Check(beds.Count > 0, "Gen 2 beds came back: " + beds.Count);
+            string dir = System.IO.Path.GetDirectoryName(Environment.GetEnvironmentVariable("JB_TEST_OUT") ?? "") ?? "";
+            string digestFile = System.IO.Path.Combine(dir, "hbg2_withbeds_digest.txt");
+            if (System.IO.File.Exists(digestFile))
+            {
+                string want = System.IO.File.ReadAllText(digestFile);
+                string got = string.Join("\n", beds.Select(b => string.Join(" ", b.ThingID, b.Stuff?.defName ?? "-", b.Position.ToString(), b.Rotation.ToString(),
+                    "medical=" + b.Medical, "type=" + b.ForOwnerType, "owners=" + string.Join(",", b.OwnersForReading.Select(p => p.ThingID)), "faction=" + b.Faction?.def?.defName)));
+                var w = want.Split('\n'); var g = got.Split('\n');
+                foreach (var l in w.Except(g).Take(8)) t.Note("before: " + l);
+                foreach (var l in g.Except(w).Take(8)) t.Note("after:  " + l);
+                t.Check(want == got, "beds equal the old build's digest field for field (" + g.Length + ": def, stuff, place, rotation, mode, owner type, owners, faction)");
+                t.Check(HBG2SaveData.firstBedLetterShown, "the first-bed flag of the old save came back (framework SaveData)");
+            }
+            else t.Note("no digest of the old run (" + digestFile + "): beds counted only");
+            yield return 3;
+            t.Check(Find.Maps.All(m => m.components.All(c => !(c is HBG2_HealMapComponent))), "the legacy heal component was dropped after the load");
+            yield return 600;
+            t.Check(HBG2HealScan.ScansWithBeds > 0, "the heal scan runs on the loaded map (" + HBG2HealScan.ScansWithBeds + " scans with beds)");
+            t.Check(t.SaveGame("hbg2_resaved"), "saved again as hbg2_resaved");
+            string path = GenFilePaths.FilePathForSavedGame("hbg2_resaved");
+            string text = System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : "";
+            var classes = System.Text.RegularExpressions.Regex.Matches(text, "HospitalBedsGen2\\.[A-Za-z0-9_]+").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).Distinct().ToList();
+            t.Check(text.Length > 0 && classes.Count == 0, "the new save names no class of this mod" + (classes.Count > 0 ? " (" + string.Join(", ", classes) + ")" : ""));
+            yield return 1800;
+            t.CheckNoRedErrors(mark, "old save loaded and played 2400 ticks: no red error of ours");
+        }
+    }
+
+    // "Prepare for removal" (Beds section) after hbg2.saveprep: every Gen 2 bed leaves the save, placed ones refund their materials.
+    // jbmod HospitalBedsGen2 removal hbg2_prepared --build hbg2.saveprep,hbg2.prepremoval
+    sealed class PrepRemovalSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.prepremoval";
+        public override bool ExplicitOnly => true;
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var map = t.Map;
+            int before = SaveDigest.Beds(map).Count();
+            int wood0 = map.listerThings.ThingsOfDef(ThingDefOf.WoodLog).Sum(x => x.stackCount);
+            int mark = t.Mark();
+            var report = T.K.PrepareRemoval(HBG2Settings.Beds) ?? new List<string>();
+            foreach (var l in report) t.Note("report: " + l);
+            yield return 2;
+            int left = SaveDigest.Beds(map).Count() + map.listerThings.AllThings.Count(x => HBG2Core.IsGen2Bed(x.def) || HBG2Core.IsGen2Bed(x.def.entityDefToBuild as ThingDef));
+            t.Check(before > 0 && left == 0, "prepare for removal: " + before + " beds before, " + left + " Gen 2 things left (placed, minified, in inventories, blueprints, frames)");
+            t.Check(report.Count > 0, "the step wrote a report line");
+            int wood1 = map.listerThings.ThingsOfDef(ThingDefOf.WoodLog).Sum(x => x.stackCount);
+            t.Check(wood1 > wood0, "placed beds dropped their materials like a deconstruction (wood " + wood0 + " -> " + wood1 + ")");
+            t.Check(map.mapPawns.FreeColonists.All(p => p.ownership?.OwnedBed == null || !HBG2Core.IsGen2Bed(p.ownership.OwnedBed.def)), "no colonist still owns a Gen 2 bed");
+            yield return 300;
+            t.CheckNoRedErrors(mark, "prepare for removal and 300 ticks: no red error of ours");
         }
     }
 }
