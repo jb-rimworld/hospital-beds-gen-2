@@ -3,7 +3,7 @@
     <AssemblyName>HospitalBedsGen2</AssemblyName>
     <RootNamespace>HospitalBedsGen2</RootNamespace>
   </PropertyGroup>
-  <!-- Builds against JB Framework (game DLLs, Harmony, the framework with Private=false, output 1.7/Assemblies). 1.6 stays frozen
-       (Source/Frozen16.sha256): jbmod skips the 1.6 build. -->
+  <!-- Builds against JB Framework (game DLLs, Harmony, the framework with Private=false, output 1.7/Assemblies). jbmod also builds
+       1.6 from the same source (net472, Krafs.Rimworld.Ref 1.6.4871, into 1.6/Assemblies): compile-only, best effort. -->
   <Import Project="$(MSBuildProjectDirectory)/../../JBFramework/build/JBMod.props" />
 </Project>

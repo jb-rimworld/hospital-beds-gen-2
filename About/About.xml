@@ -8,28 +8,19 @@
     <li>1.6</li>
     <li>1.7</li>
   </supportedVersions>
+  <!-- 1.7 and 1.6 both need JB Framework (1.6: the same 2.0 code, compile-only, best effort). -->
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
       <displayName>Harmony</displayName>
       <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
     </li>
+    <li>
+      <packageId>juliusberger.jbframework</packageId>
+      <displayName>JB Framework</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/JBFRAMEWORK_WORKSHOP_ID</steamWorkshopUrl>
+    </li>
   </modDependencies>
-  <!-- 1.7 needs JB Framework; the frozen 1.6 build needs only Harmony (modDependencies above). -->
-  <modDependenciesByVersion>
-    <v1.7>
-      <li>
-        <packageId>brrainz.harmony</packageId>
-        <displayName>Harmony</displayName>
-        <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
-      </li>
-      <li>
-        <packageId>juliusberger.jbframework</packageId>
-        <displayName>JB Framework</displayName>
-        <steamWorkshopUrl>steam://url/CommunityFilePage/JBFRAMEWORK_WORKSHOP_ID</steamWorkshopUrl>
-      </li>
-    </v1.7>
-  </modDependenciesByVersion>
   <loadAfter>
     <li>brrainz.harmony</li>
     <li>juliusberger.jbframework</li>
@@ -61,7 +52,7 @@ Built on Fast Regen by DaLLaN. Thank you.
 Search, presets, every factor per tier. Cheats stay hidden until you ask. Old settings carry over.
 
 == COMPATIBILITY ==
-- Needs Harmony and JB Framework (RimWorld 1.7).
+- Needs Harmony and JB Framework.
 - Royalty, VFE Empire: royal beds count. Ideology: sleep accelerator. Biotech: birth ritual bonus.
 - Works with RimWard, More Injuries, Luci Heals More, Luciferium Overhaul, Quality Factors (optional).
 - Safe to add mid-game. Before removing: Mod settings, Beds, "Prepare for removal" (beds out, materials back), save: no errors. Unprepared: red load errors for each missing bed, the beds vanish, the colony plays on.

@@ -1,7 +1,7 @@
 # Hospital Beds Gen 2 — dev notes
 
 Source: https://github.com/jb-rimworld/hospital-beds-gen-2 (MIT, see `LICENSE`). Steam Workshop: 3819558164. Needs Harmony and
-JB Framework on RimWorld 1.7; the frozen 1.6 build needs only Harmony.
+JB Framework on RimWorld 1.7 and 1.6 (1.6: the same source built against Krafs.Rimworld.Ref 1.6.4871, compile-only, best effort).
 
 Spiritual successor to "Fast regen" (DaLLaN, workshop 943925765), rebuilt as a Harmony mod so the
 healing is **guaranteed by code** instead of being a stat other mods dilute.
@@ -97,8 +97,8 @@ restores exactly on toggle-off.
 
 ## Build
 
-`JBFramework/tools/jbmod HospitalBedsGen2 build` (1.7; `Source/HospitalBedsGen2.csproj` imports `JBFramework/build/JBMod.props`).
-1.6 is frozen (`1.6/Root` + `1.6`, `Source/Frozen16.sha256`). In-game suites: `jbmod HospitalBedsGen2 test all` (suites `hbg2.*`
+`JBFramework/tools/jbmod HospitalBedsGen2 build` (1.7, then 1.6 compile-only; `Source/HospitalBedsGen2.csproj` imports
+`JBFramework/build/JBMod.props`). 1.6 loads `Common` + `1.6` (the frozen 1.x state of 24.11.2026 lives in git, commit a13b7db). In-game suites: `jbmod HospitalBedsGen2 test all` (suites `hbg2.*`
 in `Source/Tests`, compiled only with JB_TESTS). German settings texts: `python3 -I Source/tools/german_settings.py` after
 `jbmod HospitalBedsGen2 lang --refresh`. Ships no `0Harmony.dll` and no `JBFramework.dll`.
 
