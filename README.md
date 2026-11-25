@@ -86,9 +86,11 @@ restores exactly on toggle-off.
   1.x saves) is a `LegacyComponent`: an empty class, read from old saves, never written again.
 - What a save does hold: Gen 2 beds (things of this mod's defs). "Prepare for removal" (Beds section, Mod settings > Hospital Beds Gen 2 >
   Diagnosis) removes every one of them (placed ones drop their materials like a deconstruction, minified ones, blueprints, frames,
-  carried and caravan cargo) and switches the Beds section off. After that and a save, the mod can be removed without an error of ours.
-- Removed without preparing: vanilla reports each missing bed def once while loading and drops the beds; colonists sleep on the floor
-  or in other beds, nothing else breaks (proven by `jbmod HospitalBedsGen2 removal`).
+  packed beds in inventories and caravans) and switches the Beds section off (settings are global: switch it back on if you keep the mod). After that and a save, the mod can be removed without an error of ours.
+- Removed without preparing: vanilla logs red load errors for every missing bed (about six lines per bed: missing def, then the failed
+  registration of the bed; a packed bed in an inventory adds two while playing) and drops the beds; colonists sleep elsewhere, the colony
+  plays on. Measured 25.11.2026 with 14 placed + 2 packed beds: 96 vanilla red lines, 0 naming this mod or the framework, 3 colonists
+  before and after one day. Nothing of ours runs then, so this is the floor vanilla allows.
 - Tests: `jbmod HospitalBedsGen2 saveload hbg2_sl --build hbg2.saveprep --load hbg2.savecheck`, then `removal hbg2_sl` (unprepared) and
   `removal hbg2_prepared --build hbg2.saveprep,hbg2.prepremoval` (prepared). Old saves: suite `hbg2.oldsave` loaded on a save of an older
   build.

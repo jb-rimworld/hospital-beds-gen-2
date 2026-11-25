@@ -64,7 +64,7 @@ Search, presets, every factor per tier. Cheats stay hidden until you ask. Old se
 - Needs Harmony and JB Framework (RimWorld 1.7).
 - Royalty, VFE Empire: royal beds count. Ideology: sleep accelerator. Biotech: birth ritual bonus.
 - Works with RimWard, More Injuries, Luci Heals More, Luciferium Overhaul, Quality Factors (optional).
-- Safe to add mid-game. Before removing: Mod settings, Beds, "Prepare for removal" (beds out, materials back), save: no errors. Unprepared: missing beds are reported once on load and dropped; nothing else breaks.
+- Safe to add mid-game. Before removing: Mod settings, Beds, "Prepare for removal" (beds out, materials back), save: no errors. Unprepared: red load errors for each missing bed, the beds vanish, the colony plays on.
 - Multiplayer: not supported.
 
 Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested.
