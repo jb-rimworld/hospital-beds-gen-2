@@ -51,21 +51,21 @@
 Built on Fast Regen by DaLLaN. Thank you.
 
 == WHAT YOU GET ==
-- 12 beds in four build-menu buttons: Single, Double, Royal, Animal. Pick the tier, then the material.
-- Healing scales with bed quality; the real numbers are on the info card.
-- New single and double beds start as ward beds, royal beds stay personal; one letter explains it.
-- Only injuries and illness heal faster; drugs, addiction, poisoning, starvation, anaesthesia and lactation keep vanilla speed.
+- 12 beds in four build-menu buttons (Single, Double, Royal, Animal): pick tier, then material.
+- Bed quality scales healing; the info card shows the numbers.
+- New single and double beds start as ward beds; one letter explains it.
+- Only injuries and illness heal faster; drugs, poisoning, anaesthesia and lactation keep vanilla speed.
 - Vanilla research; the vanilla hospital bed is hidden (switchable).
 
 == SETTINGS ==
-Settings with search and presets (Standard, Gentle, Strong); every factor per tier. Cheats, including the Archotech miracle bed, stay hidden until you ask. Old settings are taken over.
+Search, presets, every factor per tier. Cheats stay hidden until you ask. Old settings carry over.
 
 == COMPATIBILITY ==
 - Needs Harmony and JB Framework (RimWorld 1.7).
-- Royalty and VFE Empire: royal beds count as royal beds. Ideology: links to the sleep accelerator. Biotech: birth ritual bonus.
-- Works with RimWard, More Injuries, Luci Heals More, Luciferium Overhaul, Quality Factors; all optional.
-- Safe to add mid-game. To remove it, deconstruct the Gen 2 beds first.
-- Multiplayer: not supported, untested.
+- Royalty, VFE Empire: royal beds count. Ideology: sleep accelerator. Biotech: birth ritual bonus.
+- Works with RimWard, More Injuries, Luci Heals More, Luciferium Overhaul, Quality Factors (optional).
+- Safe to add mid-game. Before removing: Mod settings, Beds, "Prepare for removal" (beds out, materials back), save: no errors. Unprepared: missing beds are reported once on load and dropped; nothing else breaks.
+- Multiplayer: not supported.
 
 Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested.
 
