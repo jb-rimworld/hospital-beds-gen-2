@@ -91,6 +91,12 @@ namespace HospitalBedsGen2.Tests
         internal static void Tuck(Pawn p, Building_Bed bed)
         {
             if (bed.Medical) bed.Medical = false;
+            // A colonist of the test colony may walk to a free bed and reserve it first: that reservation would make LayDown fail with a
+            // red "Could not reserve" (seen once in a no-DLC run). The bed is the patient's alone.
+            foreach (var other in bed.OwnersForReading.Where(o => o != p).ToList()) bed.CompAssignableToPawn.ForceRemovePawn(other);
+            bed.Map?.reservationManager.ReleaseAllForTarget(bed);
+            foreach (var other in bed.Map?.mapPawns.AllPawnsSpawned.Where(o => o != p && o.CurJob != null && o.CurJob.AnyTargetIs(bed)).ToList() ?? new List<Pawn>())
+                other.jobs.EndCurrentJob(JobCondition.InterruptForced);
             p.ownership.ClaimBedIfNonMedical(bed);
             RestUtility.TuckIntoBed(bed, p, p, false);
         }
