@@ -7,6 +7,7 @@ using HarmonyLib;
 using JBFramework;
 using JBFramework.Testing;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -637,14 +638,12 @@ namespace HospitalBedsGen2.Tests
         static KitMod K() => T.K;
     }
 
-    // Review finding 14: the heal scan is fenced. It provokes one error on purpose, marked as expected for the harness and jbmod's probe.
-    // Explicit only (`jbmod HospitalBedsGen2 test hbg2.fence`): kit.smoke's "no error in the logs of the mod" check counts the mod log's
-    // error count without the expected ones, so in `test all` the provoked error would fail kit.smoke (FW request "After the freeze" 1).
+    // Review finding 14: the heal scan is fenced. It provokes one error on purpose, marked as expected for the harness, kit.smoke and
+    // jbmod's probe (part of `test all` again since framework pass 3).
     sealed class FenceSuite : KitTestSuite
     {
         public override string Name => "hbg2.fence";
         public override string Section => HBG2Settings.Healing;
-        public override bool ExplicitOnly => true;
         public override IEnumerable<int> Run(TestContext t)
         {
             var bed = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), ThingDefOf.WoodLog);
@@ -908,9 +907,36 @@ namespace HospitalBedsGen2.Tests
             int before = SaveDigest.Beds(map).Count();
             int wood0 = map.listerThings.ThingsOfDef(ThingDefOf.WoodLog).Sum(x => x.stackCount);
             int mark = t.Mark();
+            // a caravan on the world map with a packed Gen 2 bed in its cargo (the framework's held-things pass covers caravans since
+            // pass 3; HBG2's own workaround is gone): one colonist leaves the map with it and comes back after the step
+            Caravan caravan = null;
+            var walker = map.mapPawns.FreeColonists.Skip(1).FirstOrDefault();
+            if (walker != null)
+            {
+                var b = T.SpawnBed(t, T.Def("HBG2_BedCybernetic"), ThingDefOf.Steel);
+                if (b == null) yield break;
+                var mini = b.MakeMinified();
+                caravan = CaravanMaker.MakeCaravan(new[] { walker }, Faction.OfPlayer, map.Tile, true);
+                CaravanInventoryUtility.GiveThing(caravan, mini);
+                var cargo = new List<Thing>(); ThingOwnerUtility.GetAllThingsRecursively(caravan, cargo, true);
+                t.Check(cargo.OfType<MinifiedThing>().Any(m => m.InnerThing != null && HBG2Core.IsGen2Bed(m.InnerThing.def)), "a caravan (" + walker.LabelShort + ") carries a packed Gen 2 bed");
+                before++;
+            }
+            else t.Note("only one colonist: no caravan case");
+            yield return 1;
             var report = T.K.PrepareRemoval(HBG2Settings.Beds) ?? new List<string>();
             foreach (var l in report) t.Note("report: " + l);
             yield return 2;
+            if (caravan != null)
+            {
+                var cargo = new List<Thing>(); ThingOwnerUtility.GetAllThingsRecursively(caravan, cargo, true);
+                int ours = cargo.Count(x => !x.Destroyed && (HBG2Core.IsGen2Bed(x.def) || (x is MinifiedThing m && m.InnerThing != null && HBG2Core.IsGen2Bed(m.InnerThing.def))));
+                int hollow = cargo.OfType<MinifiedThing>().Count(m => !m.Destroyed && m.InnerThing == null);
+                t.Check(ours == 0 && hollow == 0, "the caravan's packed bed went as a whole (Gen 2 left " + ours + ", empty packages " + hollow + ")");
+                CaravanEnterMapUtility.Enter(caravan, map, CaravanEnterMode.Edge, CaravanDropInventoryMode.DoNotDrop);
+                yield return 1;
+                t.Check(walker.Spawned && walker.Map == map, walker.LabelShort + " is back on the map");
+            }
             int left = SaveDigest.Beds(map).Count() + map.listerThings.AllThings.Count(x => HBG2Core.IsGen2Bed(x.def) || HBG2Core.IsGen2Bed(x.def.entityDefToBuild as ThingDef));
             t.Check(before > 0 && left == 0, "prepare for removal: " + before + " beds before, " + left + " Gen 2 things left (placed, minified, in inventories, blueprints, frames)");
             t.Check(report.Count > 0, "the step wrote a report line");
