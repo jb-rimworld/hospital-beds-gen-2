@@ -6,7 +6,7 @@
   <HospitalBedsGen2.Guard.Many>These mods were updated and now need the free mod {0}. Without it they are switched off:</HospitalBedsGen2.Guard.Many>
   <HospitalBedsGen2.Guard.ManyLine>{0}: a colony saved now would lose {1}.</HospitalBedsGen2.Guard.ManyLine>
   <HospitalBedsGen2.Guard.LossDefault>everything this mod added</HospitalBedsGen2.Guard.LossDefault>
-  <HospitalBedsGen2.Guard.Free>{0} is free and adds nothing of its own. Installing it takes a moment; the game then restarts once and everything is back.</HospitalBedsGen2.Guard.Free>
+  <HospitalBedsGen2.Guard.Free>{0} is free and adds nothing of its own. This takes a moment; the game then restarts once and everything is back.</HospitalBedsGen2.Guard.Free>
   <HospitalBedsGen2.Guard.InstalledOff>{0} is already installed, but switched off.</HospitalBedsGen2.Guard.InstalledOff>
   <HospitalBedsGen2.Guard.Install>Install {0} and restart</HospitalBedsGen2.Guard.Install>
   <HospitalBedsGen2.Guard.Enable>Switch on {0} and restart</HospitalBedsGen2.Guard.Enable>
