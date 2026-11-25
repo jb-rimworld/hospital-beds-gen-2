@@ -112,6 +112,17 @@ namespace HospitalBedsGen2.Tests
             RestUtility.TuckIntoBed(bed, p, p, false);
         }
 
+        internal static string WhyNotInBed(Pawn p, Building_Bed bed)
+        {
+            var m = bed.Map;
+            var res = m?.reservationManager.FirstRespectedReserver(bed, p);
+            var occ = bed.CurOccupants.Where(o => o != p).Select(o => o.LabelShort + "/" + o.CurJobDef?.defName).ToList();
+            var on = m?.mapPawns.AllPawnsSpawned.Where(o => o != p && bed.OccupiedRect().Contains(o.Position)).Select(o => o.LabelShort + "/" + o.CurJobDef?.defName).ToList() ?? new List<string>();
+            return "canUseNow=" + RestUtility.CanUseBedNow(bed, p, false) + " reserver=" + (res?.LabelShort ?? "-") + "/" + (res?.CurJobDef?.defName ?? "-")
+                + " occupants=[" + string.Join(",", occ) + "] standingOn=[" + string.Join(",", on) + "] owners=[" + string.Join(",", bed.OwnersForReading.Select(o => o.LabelShort)) + "]"
+                + " medical=" + bed.Medical + " forbidden=" + bed.IsForbidden(p) + " patientJob=" + p.CurJobDef?.defName + " patientBed=" + p.CurrentBed()?.ThingID + " downed=" + p.Downed;
+        }
+
         internal static BodyPartRecord Torso(Pawn p) => p.RaceProps.body.corePart;
 
         internal static void Clean(params Thing[] things) { foreach (var x in things) if (x != null && !x.Destroyed) x.Destroy(); }
@@ -321,6 +332,14 @@ namespace HospitalBedsGen2.Tests
             yield return span;
             var v1 = Now(); bool stillV = p.CurrentBed() == vanilla;
             var g0 = Run1(gen2, out bool inG);
+            // another colonist can still stand in the way for a tick (all-DLC run 25.11.: the patient was not in the bed, no error):
+            // say why, then try again a few ticks later
+            for (int i = 0; i < 5 && !inG; i++)
+            {
+                t.Note("tuck into the Gen 2 bed failed (try " + (i + 1) + "): " + T.WhyNotInBed(p, gen2));
+                yield return 1;
+                g0 = Run1(gen2, out inG);
+            }
             t.Check(inG, "the patient lies in the Gen 2 herbal bed");
             yield return span;
             var g1 = Now(); bool stillG = p.CurrentBed() == gen2;
