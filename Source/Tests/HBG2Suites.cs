@@ -47,6 +47,10 @@ namespace HospitalBedsGen2.Tests
                 foreach (var cell in r.ExpandedBy(1))
                 {
                     if (!cell.Standable(map) || cell.Fogged(map) || cell.GetThingList(map).Any(x => x.def.category != ThingCategory.Plant && x.def.category != ThingCategory.Filth)) { ok = false; break; }
+                    // buildable ground: a bed needs Light, the material and other test buildings Medium (marsh, mud, shallow water: no;
+                    // a no-DLC map put the material suite's herbal beds on such ground, 25.11.)
+                    var terr = cell.GetTerrain(map);
+                    if (terr?.affordances == null || !terr.affordances.Contains(TerrainAffordanceDefOf.Medium)) { ok = false; break; }
                 }
                 if (ok && TestCells.Reachable(map, center, r.CenterCell)) { rect = r; return true; }
             }
@@ -93,12 +97,18 @@ namespace HospitalBedsGen2.Tests
         {
             if (bed.Medical) bed.Medical = false;
             // A colonist of the test colony may walk to a free bed and reserve it first: that reservation would make LayDown fail with a
-            // red "Could not reserve" (seen once in a no-DLC run). The bed is the patient's alone.
+            // red "Could not reserve" (no-DLC run, and 25.11. with all DLCs). The bed is the patient's alone: claim it FIRST (a colonist
+            // whose job ends below picks its next job at once and must not pick this bed), then end the others' jobs on it and release
+            // every reservation of it, and only then tuck the patient in.
             foreach (var other in bed.OwnersForReading.Where(o => o != p).ToList()) bed.CompAssignableToPawn.ForceRemovePawn(other);
-            bed.Map?.reservationManager.ReleaseAllForTarget(bed);
-            foreach (var other in bed.Map?.mapPawns.AllPawnsSpawned.Where(o => o != p && o.CurJob != null && o.CurJob.AnyTargetIs(bed)).ToList() ?? new List<Pawn>())
-                other.jobs.EndCurrentJob(JobCondition.InterruptForced);
             p.ownership.ClaimBedIfNonMedical(bed);
+            for (int i = 0; i < 3; i++)
+            {
+                foreach (var other in bed.Map?.mapPawns.AllPawnsSpawned.Where(o => o != p && o.CurJob != null && o.CurJob.AnyTargetIs(bed)).ToList() ?? new List<Pawn>())
+                    other.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                bed.Map?.reservationManager.ReleaseAllForTarget(bed);
+                if (bed.Map == null || bed.Map.reservationManager.FirstRespectedReserver(bed, p) == null) break;
+            }
             RestUtility.TuckIntoBed(bed, p, p, false);
         }
 
