@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using JBFramework;
 using RimWorld;
 using Verse;
 
@@ -170,6 +171,14 @@ namespace HospitalBedsGen2
                 var def = DefDatabase<HediffDef>.GetNamedSilentFail(name);
                 if (def != null) SeriousCurableDefs.Add(def);
             }
+
+            // The shared classifier knows lasting conditions that have no surgery recipe either (a modded chronic condition of any shape).
+            try
+            {
+                foreach (var def in KitHealth.DefsOfKind(KitHealKind.Chronic))
+                    if (def != null && !def.chronic) SeriousCurableDefs.Add(def);
+            }
+            catch (Exception) { /* the classifier never throws; this is belt and braces at startup */ }
         }
 
         // Some surgery-removable hediffs are ELECTIVE medical states the player chose, not injuries — chiefly

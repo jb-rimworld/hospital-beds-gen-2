@@ -667,6 +667,79 @@ namespace HospitalBedsGen2.Tests
         static KitMod K() => T.K;
     }
 
+    // 2.1: the shared classifier in the bed. A patient with gut worms, muscle parasites, plague and mechanites is cured; anaesthesia and
+    // an addiction are not touched; the Luciferium cooperation rule does not stop it; the settings are real switches.
+    sealed class HealingConditionsSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.healing";
+        public override string Section => HBG2Settings.Healing;
+        public override int MaxTicks => 20000;
+
+        static bool Has(Pawn p, HediffDef d) => d != null && p.health.hediffSet.hediffs.Any(h => h.def == d);
+
+        // Runs the heal scan directly (the bed factor, not wall-clock, decides how many are needed); the patient must stay in the bed.
+        static void Scans(TestContext t, Pawn p, Building_Bed bed, int n)
+        {
+            for (int i = 0; i < n && p.CurrentBed() == bed; i++) HBG2HealScan.Scan(t.Map);
+        }
+
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var keep = new T.Keep(HBG2Settings.HealPermanent, HBG2Settings.CooperateLuci, HBG2Settings.CureParasites, HBG2Settings.CureDiseases, HBG2Settings.CureModded);
+            var gen2 = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), ThingDefOf.WoodLog);
+            if (gen2 == null) yield break;
+
+            HediffDef worms = T.Hd("GutWorms"), muscle = T.Hd("MuscleParasites"), plague = T.Hd("Plague"), mech = T.Hd("FibrousMechanites"), anest = T.Hd("Anesthetic");
+            t.Check(worms != null && muscle != null && plague != null && mech != null && anest != null, "the vanilla defs the suite needs exist");
+            t.Check(KitHealth.Kind(worms) == KitHealKind.Parasite && KitHealth.Kind(muscle) == KitHealKind.Parasite, "gut worms and muscle parasites are Parasites for the shared classifier");
+            t.Check(KitHealth.Kind(anest) == KitHealKind.None, "anaesthesia is not a condition for the classifier");
+
+            var p = T.NewPatient(t);
+            T.Add(p, anest, 1f);
+            var sick = new[] { T.Add(p, worms, 0.001f), T.Add(p, muscle, 0.001f), T.Add(p, plague, 0.4f), T.Add(p, mech, 0.4f) };
+            T.Set(HBG2Settings.HealPermanent, true);
+            T.Set(HBG2Settings.CooperateLuci, true);   // the cooperation rule must not shelter these
+            var luci = T.Hd("LuciferiumHigh") != null ? T.Add(p, T.Hd("LuciferiumHigh"), 1f) : null;
+            T.Tuck(p, gen2);
+            yield return 120;
+            if (p.CurrentBed() != gen2) { t.Check(false, "the patient lies in the Gen 2 bed: " + T.WhyNotInBed(p, gen2)); T.Clean(p, gen2); keep.Restore(); yield break; }
+            t.Check(HBG2Core.ExternalPermanentHealerActive(p) == (luci != null), "the cooperation signal is active on Luciferium (so the old rule would have deferred)");
+
+            // negative control: both switches off, nothing of this is cured
+            T.Set(HBG2Settings.CureParasites, false);
+            T.Set(HBG2Settings.CureDiseases, false);
+            Scans(t, p, gen2, 400);
+            t.Check(Has(p, worms) && Has(p, muscle) && Has(p, plague) && Has(p, mech), "switches off: worms, parasites, plague and mechanites stay");
+
+            // parasites only (illness switch still off)
+            T.Set(HBG2Settings.CureParasites, true);
+            Scans(t, p, gen2, 1500);
+            t.Check(!Has(p, worms) && !Has(p, muscle), "gut worms and muscle parasites are cured in the Gen 2 bed (chance per scan)");
+            t.Check(Has(p, plague) && Has(p, mech), "illnesses stay while their switch is off");
+
+            // illnesses outright (Luciferium edition on)
+            T.Set(HBG2Settings.CureDiseases, true);
+            Scans(t, p, gen2, 400);
+            t.Check(!Has(p, plague) && !Has(p, mech), "plague and mechanites are cured outright with the Luciferium edition on, also under Luciferium");
+
+            // untouched: anaesthesia and the drug itself
+            t.Check(Has(p, anest), "anaesthesia is untouched");
+            if (luci != null) t.Check(Has(p, luci.def), "the Luciferium high itself is untouched");
+
+            // a plain bed (Luciferium edition off): parasites still go, illnesses stay to the immunity stat
+            T.Set(HBG2Settings.HealPermanent, false);
+            var w2 = T.Add(p, worms, 0.001f); var pl2 = T.Add(p, plague, 0.4f);
+            Scans(t, p, gen2, 1500);
+            t.Check(!Has(p, worms), "worms are cured without the Luciferium edition too");
+            t.Check(Has(p, plague), "plague is left to the immunity stat without the Luciferium edition");
+            t.Check(Has(p, anest), "anaesthesia still untouched");
+
+            T.Clean(p, gen2);
+            keep.Restore();
+            yield return 1;
+        }
+    }
+
     // Review finding 14: the heal scan is fenced. It provokes one error on purpose, marked as expected for the harness, kit.smoke and
     // jbmod's probe (part of `test all` again since framework pass 3).
     sealed class FenceSuite : KitTestSuite

@@ -20,6 +20,9 @@ namespace HospitalBedsGen2
         public const string HealPermanent = "hbg2.healPermanent";
         public const string CooperateLuci = "hbg2.cooperateLuci";
         public const string WidenedRecovery = "hbg2.speedUpDrugRecovery";
+        public const string CureParasites = "hbg2.cureParasites";
+        public const string CureDiseases = "hbg2.cureDiseases";
+        public const string CureModded = "hbg2.cureModded";
         public const string BuildMenuGroups = "hbg2.buildMenuGroups";
         public const string HideVanillaBed = "hbg2.hideVanillaHospitalBed";
         public const string NewBedsMedical = "hbg2.newBedsMedical";
@@ -102,6 +105,15 @@ namespace HospitalBedsGen2
             r.Bool(Healing, CooperateLuci, true, "Leave scars to Luciferium",
                 "If the colonist is already on Luciferium (or Luci Heals More / Luciferium Overhaul heals them), the bed leaves scars and chronic diseases to the drug so nothing is healed twice.")
                 .InGroup("Scars and permanent injuries").Legacy("cooperateWithExternalLuci");
+            r.Bool(Healing, CureParasites, true, "Cure gut worms and muscle parasites",
+                "Gen 2 beds clear parasites (gut worms, muscle parasites and modded ones of that kind) that only tending ends: each scan has a chance, faster with the bed's wound factor. Needs no Luciferium edition.")
+                .InGroup("Illnesses and emergencies");
+            r.Bool(Healing, CureDiseases, true, "Cure illnesses and emergencies outright",
+                "Only with \"Cure old scars and permanent injuries\" on, and always in the miracle bed: flu, plague, malaria, mechanites, heart attacks, blood loss, chemical damage and similar conditions are driven down and cured, whatever the source. Anaesthesia, addictions, implants, pregnancy and life support are never touched.")
+                .InGroup("Illnesses and emergencies");
+            r.Bool(Healing, CureModded, true, "Also cure conditions from other mods",
+                "Extends the setting above to hediffs of other mods that the shared classifier recognises as emergencies or self-limiting (More Injuries and the like). Off: only vanilla and official expansions.")
+                .InGroup("Illnesses and emergencies");
             r.Bool(Healing, WidenedRecovery, false, "Also speed up drug and poisoning recovery",
                 "Also speeds up recovery from overdose, food poisoning, starvation, drug tolerance and addiction. Anaesthesia, lactation and drug highs are never sped up.")
                 .InGroup("What the bed speeds up").Legacy("speedUpDrugAndPoisonRecovery");

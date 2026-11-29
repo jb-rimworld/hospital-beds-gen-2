@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using JBFramework;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -23,6 +24,8 @@ namespace HospitalBedsGen2
         private const float HealDev = MeanHeal / 2f;           // speed comes from the interval, not the bite
         private const float SeriousCurePerDay = 6f;            // base severity drained/day from serious conditions
                                                                // (×factor; overpowers stroke's +2/day ramp etc.)
+        private const float ParasiteMeanTicks = 20000f;        // mean time to cure gut worms / muscle parasites at bed factor 1 (~8 h)
+        private static readonly List<Hediff> condBuffer = new List<Hediff>();   // reused: no allocation per scan
 
         // Transient per-pawn countdown for the permanent-heal cadence (never saved; re-primes after a load), per Map object.
         private static readonly Dictionary<Map, Dictionary<Pawn, int>> countdowns = new Dictionary<Map, Dictionary<Pawn, int>>();
@@ -108,6 +111,9 @@ namespace HospitalBedsGen2
 
                 bool cheatBed = HBG2Core.IsCheatBed(bed) && HBG2Features.MiracleWorks;
                 bool luciOn = cheatBed || HBG2Features.IsOn(HBG2Area.PermanentCure);
+                // Parasites, illnesses, emergencies and modded conditions: through the framework's shared classifier. Deliberately NOT
+                // deferred to Luciferium (the scar rule below only covers scars and chronic diseases; the drug cured none of these).
+                HandleConditions(pawn, bed, luciOn);
                 if (luciOn)
                 {
                     HandlePermanent(map, pawn, bed, cheatBed);
@@ -141,6 +147,50 @@ namespace HospitalBedsGen2
             {
                 foreach (var h in toRemove) pawn.health.RemoveHediff(h);
             }
+        }
+
+        // Everything the classifier calls curable beyond scars and chronic diseases (those keep their own cadence in HandlePermanent):
+        //   * Parasite (gut worms, muscle parasites): severity never moves, so a stateless chance per scan removes them (mean ~8 h / factor).
+        //   * Disease, Acute, Temporary and (setting) modded conditions, Luciferium edition and miracle bed only: severity drained, then cured.
+        // Anesthesia, addictions, tolerance, implants, pregnancy, life support and undiagnosed conditions never reach this (Kind None/Excluded).
+        private static void HandleConditions(Pawn pawn, Building_Bed bed, bool luciOn)
+        {
+            KitHealMask mask = KitHealMask.None;
+            if (HBG2Features.Bool(HBG2Settings.CureParasites)) mask |= KitHealMask.Parasite;
+            if (luciOn && HBG2Features.Bool(HBG2Settings.CureDiseases))
+            {
+                mask |= KitHealMask.Disease | KitHealMask.Acute | KitHealMask.Temporary;
+                if (HBG2Features.Bool(HBG2Settings.CureModded)) mask |= KitHealMask.Modded;
+            }
+            if (mask == KitHealMask.None) return;
+
+            float factor = Mathf.Max(1f, HBG2Core.WoundFactor(bed));
+            float drop = factor * SeriousCurePerDay * (ScanInterval / TicksPerDayF);
+            float chance = KitHealth.Chance(ScanInterval, ParasiteMeanTicks / factor);
+
+            condBuffer.Clear();
+            var hediffs = pawn.health.hediffSet.hediffs;
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                Hediff h = hediffs[i];
+                if (h?.def == null) continue;
+                KitHealKind kind = KitHealth.Kind(h);
+                if (kind == KitHealKind.None || kind == KitHealKind.Excluded || kind == KitHealKind.Derived) continue;   // Derived: its cause is cured instead
+                if (HBG2Core.SeriousCurableDefs.Contains(h.def)) continue;                                                // DriveDownSerious has it
+                if (!KitHealth.IsCurable(h, mask)) continue;
+
+                if (kind == KitHealKind.Parasite)
+                {
+                    if (Rand.Value < chance) condBuffer.Add(h);
+                }
+                else if (kind == KitHealKind.Disease || kind == KitHealKind.Acute || kind == KitHealKind.Temporary)
+                {
+                    h.Severity -= drop;
+                    if (h.Severity <= Mathf.Max(0.02f, h.def.minSeverity + 0.001f)) condBuffer.Add(h);
+                }
+            }
+            for (int i = 0; i < condBuffer.Count; i++) KitHealth.Cure(condBuffer[i]);
+            condBuffer.Clear();
         }
 
         private static void HandlePermanent(Map map, Pawn pawn, Building_Bed bed, bool cheatBed)
@@ -193,17 +243,17 @@ namespace HospitalBedsGen2
                 Hediff h = hediffs[i];
                 if (h?.def == null) continue;
                 if (!HBG2Core.SeriousCurableDefs.Contains(h.def)) continue;
-                if (HBG2Core.IsPassiveCureBlocked(h)) continue; // EMI: undiagnosed / no-passive-cure conditions
+                if (KitHealth.Kind(h) == KitHealKind.Excluded) continue; // undiagnosed / no-passive-cure / protected conditions (the framework's rule)
 
                 h.Severity -= drop;
-                if (h.Severity <= 0.02f)
+                if (h.Severity <= Mathf.Max(0.02f, h.def.minSeverity + 0.001f))
                 {
                     (toRemove ?? (toRemove = new List<Hediff>())).Add(h);
                 }
             }
             if (toRemove != null)
             {
-                foreach (var h in toRemove) pawn.health.RemoveHediff(h);
+                foreach (var h in toRemove) { if (!KitHealth.Cure(h)) pawn.health.RemoveHediff(h); }
             }
         }
 
@@ -273,7 +323,7 @@ namespace HospitalBedsGen2
         {
             if (h?.def == null) return false;
             if (HBG2Core.IsRegrowing(h)) return false;                  // LHM compat: never strip a regrowing limb
-            if (HBG2Core.IsPassiveCureBlocked(h)) return false;         // EMI: undiagnosed / no-passive-cure conditions
+            if (KitHealth.Kind(h) == KitHealKind.Excluded) return false; // undiagnosed / no-passive-cure / protected (the framework's rule)
             if (HBG2Core.SeriousCurableDefs.Contains(h.def)) return false; // handled by the strong drain above
             if (h.def.chronic) return true;
             if (HBG2Core.ExtraCurableDefNames.Contains(h.def.defName)) return true;

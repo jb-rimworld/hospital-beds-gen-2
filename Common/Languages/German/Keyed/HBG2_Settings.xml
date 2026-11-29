@@ -51,6 +51,13 @@
   <HBG2.Setting.hbg2.healPermanent.Desc>Solange ein Kolonist in einem Gen-2-Bett ruht, heilen Narben, bleibende Schäden und chronische Krankheiten langsam, und anhaltende Leiden wie Brüche oder Schlaganfälle werden zurückgedrängt.</HBG2.Setting.hbg2.healPermanent.Desc>
   <HBG2.Setting.hbg2.cooperateLuci>Narben dem Luciferium überlassen</HBG2.Setting.hbg2.cooperateLuci>
   <HBG2.Setting.hbg2.cooperateLuci.Desc>Steht der Kolonist schon unter Luciferium (oder heilen ihn Luci Heals More / Luciferium Overhaul), überlässt das Bett Narben und chronische Krankheiten der Droge, damit nichts doppelt heilt.</HBG2.Setting.hbg2.cooperateLuci.Desc>
+  <HBG2.SettingCat.Illnessesandemergencies>Krankheiten und Notfälle</HBG2.SettingCat.Illnessesandemergencies>
+  <HBG2.Setting.hbg2.cureParasites>Darmwürmer und Muskelparasiten heilen</HBG2.Setting.hbg2.cureParasites>
+  <HBG2.Setting.hbg2.cureParasites.Desc>Gen-2-Betten beseitigen Parasiten (Darmwürmer, Muskelparasiten und modifizierte dieser Art), die sonst nur Behandlung loswird: Jeder Durchgang hat eine Chance, schneller mit dem Wundfaktor des Bettes. Braucht keine Luciferium-Ausgabe.</HBG2.Setting.hbg2.cureParasites.Desc>
+  <HBG2.Setting.hbg2.cureDiseases>Krankheiten und Notfälle sofort heilen</HBG2.Setting.hbg2.cureDiseases>
+  <HBG2.Setting.hbg2.cureDiseases.Desc>Nur bei eingeschaltetem „Alte Narben und bleibende Verletzungen heilen“ und immer im Wunderbett: Grippe, Pest, Malaria, Mechanite, Herzinfarkt, Blutverlust, Chemieschäden und Ähnliches werden zurückgedrängt und geheilt, egal woher. Narkose, Sucht, Implantate, Schwangerschaft und Lebenserhaltung bleiben unangetastet.</HBG2.Setting.hbg2.cureDiseases.Desc>
+  <HBG2.Setting.hbg2.cureModded>Auch Leiden aus anderen Mods heilen</HBG2.Setting.hbg2.cureModded>
+  <HBG2.Setting.hbg2.cureModded.Desc>Erweitert die Einstellung darüber auf Hediffs anderer Mods, die der gemeinsame Klassifizierer als Notfall oder von selbst abklingend erkennt (More Injuries und Ähnliches). Aus: nur Grundspiel und offizielle Erweiterungen.</HBG2.Setting.hbg2.cureModded.Desc>
   <HBG2.SettingCat.Whatthebedspeedsup>Was das Bett beschleunigt</HBG2.SettingCat.Whatthebedspeedsup>
   <HBG2.Setting.hbg2.speedUpDrugRecovery>Auch Drogen- und Vergiftungsgenesung beschleunigen</HBG2.Setting.hbg2.speedUpDrugRecovery>
   <HBG2.Setting.hbg2.speedUpDrugRecovery.Desc>Beschleunigt auch die Genesung von Überdosis, Lebensmittelvergiftung, Hunger, Drogentoleranz und Sucht. Narkose, Laktation und Drogenrausch werden nie beschleunigt.</HBG2.Setting.hbg2.speedUpDrugRecovery.Desc>

@@ -51,6 +51,13 @@
   <HBG2.Setting.hbg2.healPermanent.Desc>While a colonist rests in a Gen 2 bed, scars, permanent damage and chronic diseases are slowly cured, and lasting conditions such as fractures or strokes are driven down.</HBG2.Setting.hbg2.healPermanent.Desc>
   <HBG2.Setting.hbg2.cooperateLuci>Leave scars to Luciferium</HBG2.Setting.hbg2.cooperateLuci>
   <HBG2.Setting.hbg2.cooperateLuci.Desc>If the colonist is already on Luciferium (or Luci Heals More / Luciferium Overhaul heals them), the bed leaves scars and chronic diseases to the drug so nothing is healed twice.</HBG2.Setting.hbg2.cooperateLuci.Desc>
+  <HBG2.SettingCat.Illnessesandemergencies>Illnesses and emergencies</HBG2.SettingCat.Illnessesandemergencies>
+  <HBG2.Setting.hbg2.cureParasites>Cure gut worms and muscle parasites</HBG2.Setting.hbg2.cureParasites>
+  <HBG2.Setting.hbg2.cureParasites.Desc>Gen 2 beds clear parasites (gut worms, muscle parasites and modded ones of that kind) that only tending ends: each scan has a chance, faster with the bed's wound factor. Needs no Luciferium edition.</HBG2.Setting.hbg2.cureParasites.Desc>
+  <HBG2.Setting.hbg2.cureDiseases>Cure illnesses and emergencies outright</HBG2.Setting.hbg2.cureDiseases>
+  <HBG2.Setting.hbg2.cureDiseases.Desc>Only with "Cure old scars and permanent injuries" on, and always in the miracle bed: flu, plague, malaria, mechanites, heart attacks, blood loss, chemical damage and similar conditions are driven down and cured, whatever the source. Anaesthesia, addictions, implants, pregnancy and life support are never touched.</HBG2.Setting.hbg2.cureDiseases.Desc>
+  <HBG2.Setting.hbg2.cureModded>Also cure conditions from other mods</HBG2.Setting.hbg2.cureModded>
+  <HBG2.Setting.hbg2.cureModded.Desc>Extends the setting above to hediffs of other mods that the shared classifier recognises as emergencies or self-limiting (More Injuries and the like). Off: only vanilla and official expansions.</HBG2.Setting.hbg2.cureModded.Desc>
   <HBG2.SettingCat.Whatthebedspeedsup>What the bed speeds up</HBG2.SettingCat.Whatthebedspeedsup>
   <HBG2.Setting.hbg2.speedUpDrugRecovery>Also speed up drug and poisoning recovery</HBG2.Setting.hbg2.speedUpDrugRecovery>
   <HBG2.Setting.hbg2.speedUpDrugRecovery.Desc>Also speeds up recovery from overdose, food poisoning, starvation, drug tolerance and addiction. Anaesthesia, lactation and drug highs are never sped up.</HBG2.Setting.hbg2.speedUpDrugRecovery.Desc>
