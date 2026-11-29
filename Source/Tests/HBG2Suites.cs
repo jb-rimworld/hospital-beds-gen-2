@@ -740,6 +740,73 @@ namespace HospitalBedsGen2.Tests
         }
     }
 
+    // Review fixes 29.11.2026 (F5, F8): a def the classifier never cures (KitHealInfo never) is neither drained nor removed by the
+    // serious-condition drive even when a surgery recipe names it, and a tier that is not active (miracle bed, Cheats off and
+    // "switched-off sections stop working") cures nothing extra, parasites included.
+    sealed class HealingFixSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.healfix";
+        public override string Section => HBG2Settings.Healing;
+        public override int MaxTicks => 20000;
+
+        static bool Has(Pawn p, HediffDef d) => d != null && p.health.hediffSet.hediffs.Any(h => h.def == d);
+        static void Scans(TestContext t, Pawn p, Building_Bed bed, int n) { for (int i = 0; i < n && p.CurrentBed() == bed; i++) HBG2HealScan.Scan(t.Map); }
+
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var keep = new T.Keep(HBG2Settings.HealPermanent, HBG2Settings.CureParasites, HBG2Settings.CureDiseases, HBG2Settings.ShowCheats, HBG2Settings.CheatBed, HBG2Settings.OffStopsWorking);
+            T.Set(HBG2Settings.HealPermanent, true); T.Set(HBG2Settings.CureParasites, true); T.Set(HBG2Settings.CureDiseases, true);
+
+            // ---- F5: a "never" hediff that a surgery recipe would make serious-curable
+            var never = new HediffDef { defName = "HBG2Test_NeverCure", label = "never cured", hediffClass = typeof(Hediff), isBad = true, modExtensions = new List<DefModExtension> { new KitHealInfo { never = true } } };
+            t.Check(KitHealth.Kind(never) == KitHealKind.None, "the test def is kind None for the classifier (KitHealInfo never)");
+            var gen2 = T.SpawnBed(t, T.Def("HBG2_BedHerbal"), ThingDefOf.WoodLog);
+            if (gen2 == null) { keep.Restore(); yield break; }
+            var p = T.NewPatient(t);
+            T.Add(p, T.Hd("Anesthetic"), 1f);   // keeps the patient down and in bed
+            HBG2Core.SeriousCurableDefs.Add(never);
+            Hediff mark = null;
+            try
+            {
+                mark = T.Add(p, never, 0.05f);
+                T.Tuck(p, gen2);
+                yield return 120;
+                if (p.CurrentBed() != gen2) { t.Check(false, "the patient lies in the Gen 2 bed: " + T.WhyNotInBed(p, gen2)); }
+                else
+                {
+                    float before = mark.Severity;
+                    Scans(t, p, gen2, 60);
+                    t.Check(Has(p, never) && Mathf.Abs(mark.Severity - before) < 1e-6f, "a protected (never) hediff is neither drained nor removed by the serious-condition drive (severity " + before.ToString("0.000") + " -> " + mark.Severity.ToString("0.000") + ")");
+                    p.health.RemoveHediff(mark);
+                }
+            }
+            finally { HBG2Core.SeriousCurableDefs.Remove(never); }
+            T.Clean(p, gen2);
+
+            // ---- F8: miracle bed while its tier is inactive heals like a vanilla bed, also parasites; active it cures them
+            var worms = T.Hd("GutWorms");
+            var miracle = T.SpawnBed(t, T.Def("HBG2_CheatBed"), ThingDefOf.WoodLog);
+            if (worms == null || miracle == null) { t.Check(false, "gut worms and a miracle bed exist"); T.Clean(miracle); keep.Restore(); yield break; }
+            var q = T.NewPatient(t);
+            T.Add(q, worms, 0.001f);
+            T.Add(q, T.Hd("Anesthetic"), 1f);
+            T.Set(HBG2Settings.ShowCheats, false); T.Set(HBG2Settings.OffStopsWorking, true);
+            t.Check(!HBG2Features.TierActive(HBG2Core.IndexOf(miracle.def)), "the miracle tier is inactive (Cheats off, switched-off sections stop working)");
+            T.Tuck(q, miracle);
+            yield return 120;
+            if (q.CurrentBed() != miracle) { t.Check(false, "the patient lies in the miracle bed: " + T.WhyNotInBed(q, miracle)); T.Clean(q, miracle); keep.Restore(); yield break; }
+            Scans(t, q, miracle, 1500);
+            t.Check(Has(q, worms), "inactive tier: gut worms stay (a vanilla bed does not cure them)");
+            T.Set(HBG2Settings.OffStopsWorking, false);
+            t.Check(HBG2Features.TierActive(HBG2Core.IndexOf(miracle.def)), "the miracle tier works again (a built bed keeps working)");
+            Scans(t, q, miracle, 1500);
+            t.Check(!Has(q, worms), "active tier: gut worms are cured");
+            T.Clean(q, miracle);
+            keep.Restore();
+            yield return 1;
+        }
+    }
+
     // Review finding 14: the heal scan is fenced. It provokes one error on purpose, marked as expected for the harness, kit.smoke and
     // jbmod's probe (part of `test all` again since framework pass 3).
     sealed class FenceSuite : KitTestSuite

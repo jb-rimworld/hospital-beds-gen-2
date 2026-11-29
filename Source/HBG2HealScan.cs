@@ -155,6 +155,8 @@ namespace HospitalBedsGen2
         // Anesthesia, addictions, tolerance, implants, pregnancy, life support and undiagnosed conditions never reach this (Kind None/Excluded).
         private static void HandleConditions(Pawn pawn, Building_Bed bed, bool luciOn)
         {
+            // a tier that is switched off (healing off, miracle bed without Cheats) heals like a vanilla bed: nothing extra, no parasites either
+            if (!HBG2Features.TierActive(HBG2Core.IndexOf(bed.def))) return;
             KitHealMask mask = KitHealMask.None;
             if (HBG2Features.Bool(HBG2Settings.CureParasites)) mask |= KitHealMask.Parasite;
             if (luciOn && HBG2Features.Bool(HBG2Settings.CureDiseases))
@@ -164,7 +166,8 @@ namespace HospitalBedsGen2
             }
             if (mask == KitHealMask.None) return;
 
-            float factor = Mathf.Max(1f, HBG2Core.WoundFactor(bed));
+            float factor = HBG2Core.WoundFactor(bed);
+            if (factor <= 0f) return;
             float drop = factor * SeriousCurePerDay * (ScanInterval / TicksPerDayF);
             float chance = KitHealth.Chance(ScanInterval, ParasiteMeanTicks / factor);
 
@@ -243,7 +246,8 @@ namespace HospitalBedsGen2
                 Hediff h = hediffs[i];
                 if (h?.def == null) continue;
                 if (!HBG2Core.SeriousCurableDefs.Contains(h.def)) continue;
-                if (KitHealth.Kind(h) == KitHealKind.Excluded) continue; // undiagnosed / no-passive-cure / protected conditions (the framework's rule)
+                KitHealKind kd = KitHealth.Kind(h);
+                if (kd == KitHealKind.None || kd == KitHealKind.Excluded) continue; // never-tagged, undiagnosed, no-passive-cure and protected conditions: the framework's rule
 
                 h.Severity -= drop;
                 if (h.Severity <= Mathf.Max(0.02f, h.def.minSeverity + 0.001f))
@@ -253,7 +257,7 @@ namespace HospitalBedsGen2
             }
             if (toRemove != null)
             {
-                foreach (var h in toRemove) { if (!KitHealth.Cure(h)) pawn.health.RemoveHediff(h); }
+                foreach (var h in toRemove) KitHealth.Cure(h);   // no raw RemoveHediff fallback: a refusal by the classifier stands
             }
         }
 
