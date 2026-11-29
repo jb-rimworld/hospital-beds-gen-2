@@ -14,7 +14,7 @@ namespace HospitalBedsGen2
             Name = "Hospital Beds Gen 2",
             ShortId = "HBG2",
             KeyPrefix = "HBG2",
-            Version = "2.0.0",
+            Version = "2.1.0",
             PerSave = false,
             WorkshopId = "3819558164",
             Url = "https://github.com/jb-rimworld/hospital-beds-gen-2",

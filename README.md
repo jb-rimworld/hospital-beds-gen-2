@@ -1,7 +1,7 @@
 # Hospital Beds Gen 2 — dev notes
 
 Source: https://github.com/jb-rimworld/hospital-beds-gen-2 (MIT, see `LICENSE`). Steam Workshop: 3819558164. Needs Harmony and
-JB Framework on RimWorld 1.7 and 1.6 (1.6: the same source built against Krafs.Rimworld.Ref 1.6.4871, compile-only, best effort).
+JB Framework 1.2 or later (API level 3, `KitHealth`) on RimWorld 1.7 and 1.6 (1.6: the same source built against Krafs.Rimworld.Ref 1.6.4871, compile-only, best effort).
 When JB Framework is missing, the game offers to install it: without the framework only a tiny guard assembly loads (`Guard/`,
 `LoadFolders.xml` gates every other folder on `juliusberger.jbframework`), and one window at the main menu offers the install and a restart.
 
@@ -65,6 +65,13 @@ No architect category is rebuilt for that (only the build-menu grouping switch r
      serious set (handled by 1) and **never strips LHM's regrowing-limb hediff** (`HBG2Core.IsRegrowing`).
   Acute non-surgical emergencies (active `CardiacArrest`, organ failure, clinical death) are **not** auto-cured
   on the normal Luci-edition beds — only the cheat bed (via organ restore + lock clear) or normal treatment.
+- **Parasites, illnesses, modded conditions (2.1)** — `HBG2HealScan.HandleConditions` asks the framework's `KitHealth` classifier what a
+  hediff is and whether it may be cured passively (never anesthesia, addictions, implants, pregnancy, life support, hidden or undiagnosed
+  conditions). `hbg2.cureParasites` (on): a `Parasite` (gut worms, muscle parasites, modded ones) is removed with a stateless chance per scan
+  (`KitHealth.Chance`, mean ~8 h / wound factor), no Luciferium edition needed. `hbg2.cureDiseases` (on, but only with the Luciferium edition
+  or in the cheat bed): `Disease`, `Acute` and `Temporary` conditions lose severity at `factor x 6/day` and are cured at the floor;
+  `hbg2.cureModded` (on) adds modded ones (`KitHealMask.Modded`). Cures go through `KitHealth.Cure`, never a raw `RemoveHediff`. A tier that is
+  switched off cures nothing. The old More-Injuries-only block list is replaced by the classifier's `Excluded`/`None`.
 - **Double/royal "effect for both"** — automatic: all levers are per-occupant (per-pawn Heal, per-pawn
   immunity stat, per-pawn scan). Only `size (2,2)` is needed.
 - **Royal-bed recognition** — vanilla Royalty AND VFE Empire recognise a royal bed ONLY by exact ThingDef

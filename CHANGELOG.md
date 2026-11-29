@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0 (2026-11-29)
+- Needs JB Framework 1.2 or later (Steam updates it with this mod). Beds now use its shared rules for what passive healing may cure, the same ones Luciferium Overhaul 2.1 uses, so bed and drug never disagree.
+- Gen 2 beds cure gut worms, muscle parasites and modded parasites of that kind (new setting "Cure gut worms and muscle parasites", on by default). Vanilla only ends them with repeated tending; in a Gen 2 bed each scan has a chance, faster with the bed's wound factor, about eight hours on average at factor 1. Needs no Luciferium edition.
+- With "Cure old scars and permanent injuries" on, and always in the Archotech miracle bed: flu, plague, malaria, mechanites, heart attacks, blood loss, chemical damage and similar conditions are driven down and cured, whatever the source (new setting "Cure illnesses and emergencies outright", on by default).
+- Conditions from other mods (More Injuries and the like) that the shared rules recognise as emergencies or self-limiting are included (new setting "Also cure conditions from other mods", on by default). Off: only vanilla and official expansions.
+- Never cured, in any bed: anesthesia, addictions and tolerances, implants and bionics, pregnancy, life support, hidden or undiagnosed conditions and conditions a mod marks as not passively curable. Everything that is not clearly a condition of a known kind is left alone.
+- Cures use vanilla's own removal, so a cataract goes from both eyes at once. A tier that is switched off heals like a vanilla bed and cures no parasites.
+- New settings group "Illnesses and emergencies" on the Healing page.
+
 ## 2.0.0 (2026-11-25)
 - Needs JB Framework now, on RimWorld 1.7 and 1.6. If JB Framework is missing, the game offers to install it and restarts once; until then this mod stays switched off, so nothing of it breaks. RimWorld 1.6 gets the same 2.0 version. Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested.
 - New settings window with search: Overview with presets (Standard, Gentle, Strong) and switches for Healing and Beds, then one page each for Healing, Beds, Compatibility and Diagnosis. Your old settings are taken over on the first start (a backup of the old file is kept).
