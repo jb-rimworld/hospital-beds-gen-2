@@ -23,6 +23,7 @@ namespace HospitalBedsGen2
         public const string CureParasites = "hbg2.cureParasites";
         public const string CureDiseases = "hbg2.cureDiseases";
         public const string CureModded = "hbg2.cureModded";
+        public const string HealMessages = "hbg2.healMessages";
         public const string BuildMenuGroups = "hbg2.buildMenuGroups";
         public const string HideVanillaBed = "hbg2.hideVanillaHospitalBed";
         public const string NewBedsMedical = "hbg2.newBedsMedical";
@@ -117,6 +118,10 @@ namespace HospitalBedsGen2
             r.Bool(Healing, WidenedRecovery, false, "Also speed up drug and poisoning recovery",
                 "Also speeds up recovery from overdose, food poisoning, starvation, drug tolerance and addiction. Anaesthesia, lactation and drug highs are never sped up.")
                 .InGroup("What the bed speeds up").Legacy("speedUpDrugAndPoisonRecovery");
+
+            r.Enum(Healing, HealMessages, HBG2HealMessageMode.OneHourApart, "Heal messages",
+                "When the bed reports cured scars: never, as one summary per colonist and hour, or one message per scar.")
+                .InGroup("Scars and permanent injuries");
 
             // ---- Beds ------------------------------------------------------------------------------------------------------------
             r.Bool(Beds, BuildMenuGroups, true, "Group beds in the build menu",

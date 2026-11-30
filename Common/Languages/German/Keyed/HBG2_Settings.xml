@@ -61,6 +61,11 @@
   <HBG2.SettingCat.Whatthebedspeedsup>Was das Bett beschleunigt</HBG2.SettingCat.Whatthebedspeedsup>
   <HBG2.Setting.hbg2.speedUpDrugRecovery>Auch Drogen- und Vergiftungsgenesung beschleunigen</HBG2.Setting.hbg2.speedUpDrugRecovery>
   <HBG2.Setting.hbg2.speedUpDrugRecovery.Desc>Beschleunigt auch die Genesung von Überdosis, Lebensmittelvergiftung, Hunger, Drogentoleranz und Sucht. Narkose, Laktation und Drogenrausch werden nie beschleunigt.</HBG2.Setting.hbg2.speedUpDrugRecovery.Desc>
+  <HBG2.Setting.hbg2.healMessages>Heilmeldungen</HBG2.Setting.hbg2.healMessages>
+  <HBG2.Setting.hbg2.healMessages.Desc>Wann das Bett geheilte Narben meldet: nie, als eine Sammelmeldung je Kolonist und Stunde, oder eine Meldung je Narbe.</HBG2.Setting.hbg2.healMessages.Desc>
+  <HBG2.Enum.HBG2HealMessageMode.Never>Nie</HBG2.Enum.HBG2HealMessageMode.Never>
+  <HBG2.Enum.HBG2HealMessageMode.OneHourApart>Gesammelt, höchstens stündlich</HBG2.Enum.HBG2HealMessageMode.OneHourApart>
+  <HBG2.Enum.HBG2HealMessageMode.Always>Immer, je Narbe</HBG2.Enum.HBG2HealMessageMode.Always>
   <HBG2.SettingCat.Buildmenu>Baumenü</HBG2.SettingCat.Buildmenu>
   <HBG2.Setting.hbg2.buildMenuGroups>Betten im Baumenü gruppieren</HBG2.Setting.hbg2.buildMenuGroups>
   <HBG2.Setting.hbg2.buildMenuGroups.Desc>Vier Knöpfe im Baumenü (Einzel, Doppel, Königlich, Tier) statt einem Knopf je Bett; Stufe und Material wählst du in den Menüs, die sich öffnen.</HBG2.Setting.hbg2.buildMenuGroups.Desc>

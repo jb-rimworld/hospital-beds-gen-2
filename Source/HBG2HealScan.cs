@@ -40,7 +40,7 @@ namespace HospitalBedsGen2
         internal static void ForgetMap(Map map) { if (map != null) countdowns.Remove(map); }
 
         // A new Game object (SaveData reset): nothing of the last game may survive.
-        internal static void ResetAll() { countdowns.Clear(); pruneBuffer.Clear(); }
+        internal static void ResetAll() { countdowns.Clear(); pruneBuffer.Clear(); HBG2HealMessages.Reset(); }
 
         // Countdowns held right now (tests: the reset really forgets).
         internal static int CountdownMaps => countdowns.Count;
@@ -66,6 +66,7 @@ namespace HospitalBedsGen2
         {
             // Healing switched off: Gen 2 beds heal like vanilla hospital beds, the scan has nothing to do.
             if (!HBG2Features.HealingOn) { ForgetMap(map); return; }
+            HBG2HealMessages.FlushDue();
 
             // Periodically drop stale countdown entries for pawns that left / died.
             // (2400 is a multiple of ScanInterval so the nested hash-interval actually fires.)
@@ -334,7 +335,7 @@ namespace HospitalBedsGen2
             return h.IsPermanent();
         }
 
-        private static void HealOne(Pawn pawn, Hediff hediff)
+        internal static void HealOne(Pawn pawn, Hediff hediff)
         {
             // Self-relative bite so a scar clears in a similar, predictable number of events regardless of the
             // body part's max HP (the old maxHP*% made big-part scars fade far slower than small-part ones and
@@ -348,12 +349,7 @@ namespace HospitalBedsGen2
             if (removed)
             {
                 pawn.health.RemoveHediff(hediff);
-                if (PawnUtility.ShouldSendNotificationAbout(pawn))
-                {
-                    Messages.Message("MessagePermanentWoundHealed".Translate(
-                            "Hospital Beds Gen 2", pawn.LabelShort, hediff.Label, pawn.Named("PAWN")),
-                        pawn, MessageTypeDefOf.PositiveEvent);
-                }
+                HBG2HealMessages.Healed(pawn, hediff);
             }
             else
             {

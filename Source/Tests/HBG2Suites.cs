@@ -807,6 +807,80 @@ namespace HospitalBedsGen2.Tests
         }
     }
 
+    // 30.11.2026: the scar cure no longer floods the message line. Ten scars cured in one burst: Never sends none, OneHourApart one
+    // summary (the next burst inside the hour waits and goes out after the hour), Always one per scar.
+    sealed class HealMessageSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.healmsg";
+        public override string Section => HBG2Settings.Healing;
+        public override int MaxTicks => 6000;
+
+        // Ten permanent scars (7 cuts, 3 bites) cured one by one through the real HealOne.
+        static void Burst(TestContext t, Pawn p)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                var def = i < 7 ? HediffDefOf.Cut : HediffDefOf.Bite;
+                var scar = T.Add(p, def, 0.1f, T.Torso(p));
+                var gp = scar.TryGetComp<HediffComp_GetsPermanent>();
+                if (gp != null) gp.IsPermanent = true;
+                if (!scar.IsPermanent()) { t.Check(false, "the test scar " + i + " is permanent"); return; }
+                HBG2HealScan.HealOne(p, scar);
+                if (p.health.hediffSet.hediffs.Contains(scar)) { t.Check(false, "the scar " + i + " was cured in one event"); return; }
+            }
+        }
+
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var keep = new T.Keep(HBG2Settings.HealMessages);
+            var p = T.NewPatient(t);
+            t.Check(PawnUtility.ShouldSendNotificationAbout(p), "the test patient is one the game announces things about");
+            t.Check(HBG2HealMessages.Mode == HBG2HealMessageMode.OneHourApart, "the default is one summary per hour");
+
+            // Never
+            T.Set(HBG2Settings.HealMessages, (float)(int)HBG2HealMessageMode.Never);
+            HBG2HealMessages.Reset();
+            int s0 = HBG2HealMessages.Sent;
+            Burst(t, p);
+            t.Check(HBG2HealMessages.Sent == s0, "Never: ten scars cured, " + (HBG2HealMessages.Sent - s0) + " messages");
+
+            // OneHourApart
+            T.Set(HBG2Settings.HealMessages, (float)(int)HBG2HealMessageMode.OneHourApart);
+            HBG2HealMessages.Reset();
+            s0 = HBG2HealMessages.Sent;
+            Burst(t, p);
+            t.Check(HBG2HealMessages.Sent == s0, "OneHourApart: nothing goes out before the next scan, so the burst lands in one line");
+            HBG2HealMessages.FlushDue(Find.TickManager.TicksGame);
+            t.Check(HBG2HealMessages.Sent == s0 + 1, "OneHourApart: ten scars cured, " + (HBG2HealMessages.Sent - s0) + " message (want 1)");
+            string txt = HBG2HealMessages.LastText ?? "";
+            t.Check(txt.Contains("x7") && txt.Contains("x3") && txt.Contains(p.LabelShort), "the summary names the pawn and counts per kind: \"" + txt + "\"");
+            Burst(t, p);
+            t.Check(HBG2HealMessages.Sent == s0 + 1, "a second burst inside the hour waits: still " + (HBG2HealMessages.Sent - s0) + " message");
+            HBG2HealMessages.FlushDue(Find.TickManager.TicksGame + 600);
+            t.Check(HBG2HealMessages.Sent == s0 + 1, "a scan 600 ticks later still sends nothing");
+            HBG2HealMessages.FlushDue(Find.TickManager.TicksGame + HBG2HealMessages.HourTicks + 10);
+            t.Check(HBG2HealMessages.Sent == s0 + 2, "after the hour the waiting cures go out as one more message: " + (HBG2HealMessages.Sent - s0));
+            HBG2HealMessages.FlushDue(Find.TickManager.TicksGame + 3 * HBG2HealMessages.HourTicks);
+            t.Check(HBG2HealMessages.Sent == s0 + 2, "nothing waiting: nothing more is sent");
+            var q = T.NewPatient(t);
+            Burst(t, q);
+            HBG2HealMessages.FlushDue(Find.TickManager.TicksGame + 3 * HBG2HealMessages.HourTicks);
+            t.Check(HBG2HealMessages.Sent == s0 + 3, "another colonist has their own hour: one message for them");
+
+            // Always
+            T.Set(HBG2Settings.HealMessages, (float)(int)HBG2HealMessageMode.Always);
+            HBG2HealMessages.Reset();
+            s0 = HBG2HealMessages.Sent;
+            Burst(t, p);
+            t.Check(HBG2HealMessages.Sent == s0 + 10, "Always: ten scars cured, " + (HBG2HealMessages.Sent - s0) + " messages (want 10)");
+
+            T.Clean(p, q);
+            keep.Restore();
+            HBG2HealMessages.Reset();
+            yield return 1;
+        }
+    }
+
     // Review finding 14: the heal scan is fenced. It provokes one error on purpose, marked as expected for the harness, kit.smoke and
     // jbmod's probe (part of `test all` again since framework pass 3).
     sealed class FenceSuite : KitTestSuite
