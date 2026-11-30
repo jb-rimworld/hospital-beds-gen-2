@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.1 (2026-11-30)
+- Hospital Beds Gen 2 no longer floods the message line when a bed cures scars. New setting "Heal messages": Never, one summary per colonist and hour (default, e.g. "Healed on Bob: cut x7, bite x3"), or one message per scar like before.
+
 ## 2.1.0 (2026-11-29)
 - Needs JB Framework 1.2 or later (Steam updates it with this mod). Beds now use its shared rules for what passive healing may cure, the same ones Luciferium Overhaul 2.1 uses, so bed and drug never disagree.
 - Gen 2 beds cure gut worms, muscle parasites and modded parasites of that kind (new setting "Cure gut worms and muscle parasites", on by default). Vanilla only ends them with repeated tending; in a Gen 2 bed each scan has a chance, faster with the bed's wound factor, about eight hours on average at factor 1. Needs no Luciferium edition.

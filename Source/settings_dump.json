@@ -1,7 +1,7 @@
 {
   "prefix": "HBG2",
   "mod": "Hospital Beds Gen 2",
-  "modVersion": "2.1.0",
+  "modVersion": "2.1.1",
   "frameworkVersion": "1.2.0",
   "apiLevel": 3,
   "keyed": {

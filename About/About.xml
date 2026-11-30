@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>Hospital Beds Gen 2 – Fast Regen Medical Beds</name>
-  <modVersion>2.1.0</modVersion>
+  <modVersion>2.1.1</modVersion>
   <author>juliusberger00</author>
   <packageId>juliusberger.hospitalbedsgen2</packageId>
   <supportedVersions>

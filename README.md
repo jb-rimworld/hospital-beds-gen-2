@@ -72,6 +72,7 @@ No architect category is rebuilt for that (only the build-menu grouping switch r
   or in the cheat bed): `Disease`, `Acute` and `Temporary` conditions lose severity at `factor x 6/day` and are cured at the floor;
   `hbg2.cureModded` (on) adds modded ones (`KitHealMask.Modded`). Cures go through `KitHealth.Cure`, never a raw `RemoveHediff`. A tier that is
   switched off cures nothing. The old More-Injuries-only block list is replaced by the classifier's `Excluded`/`None`.
+- **Heal messages (2.1.1)** — setting `HBG2Settings.HealMessages` (Never / one summary per colonist and hour (default) / one per scar); `HBG2HealMessages` collects scar cures and sends the summary ("Healed on Bob: cut x7, bite x3").
 - **Double/royal "effect for both"** — automatic: all levers are per-occupant (per-pawn Heal, per-pawn
   immunity stat, per-pawn scan). Only `size (2,2)` is needed.
 - **Royal-bed recognition** — vanilla Royalty AND VFE Empire recognise a royal bed ONLY by exact ThingDef
