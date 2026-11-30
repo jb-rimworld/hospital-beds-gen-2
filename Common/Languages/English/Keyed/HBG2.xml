@@ -28,4 +28,6 @@
   <HBG2.Letter.Body.Personal.RimWard>{0} heals wounds and infections faster than a normal bed, for whoever rests in it.\n\nSingle and double Gen 2 beds are built as personal beds: the owner sleeps and heals there. For a ward, click the bed's use button (the one that says what the bed is for) and pick Patient. Royal beds are built as personal beds.\n\nExact healing figures are on the info card and in the mod options.</HBG2.Letter.Body.Personal.RimWard>
   <HBG2.ResearchNote>Also required for vitals monitors. While Hospital Beds Gen 2 hides the vanilla hospital bed, its recovery beds take that role.</HBG2.ResearchNote>
   <HBG2.Gate.Off>This bed is switched off in the Hospital Beds Gen 2 settings.</HBG2.Gate.Off>
+  <HBG2.HealMsg.Summary>Healed on {0}: {1}</HBG2.HealMsg.Summary>
+  <HBG2.HealMsg.Item>{0} x{1}</HBG2.HealMsg.Item>
 </LanguageData>

@@ -61,6 +61,11 @@
   <HBG2.SettingCat.Whatthebedspeedsup>What the bed speeds up</HBG2.SettingCat.Whatthebedspeedsup>
   <HBG2.Setting.hbg2.speedUpDrugRecovery>Also speed up drug and poisoning recovery</HBG2.Setting.hbg2.speedUpDrugRecovery>
   <HBG2.Setting.hbg2.speedUpDrugRecovery.Desc>Also speeds up recovery from overdose, food poisoning, starvation, drug tolerance and addiction. Anaesthesia, lactation and drug highs are never sped up.</HBG2.Setting.hbg2.speedUpDrugRecovery.Desc>
+  <HBG2.Setting.hbg2.healMessages>Heal messages</HBG2.Setting.hbg2.healMessages>
+  <HBG2.Setting.hbg2.healMessages.Desc>When the bed reports cured scars: never, as one summary per colonist and hour, or one message per scar.</HBG2.Setting.hbg2.healMessages.Desc>
+  <HBG2.Enum.HBG2HealMessageMode.Never>Never</HBG2.Enum.HBG2HealMessageMode.Never>
+  <HBG2.Enum.HBG2HealMessageMode.OneHourApart>One Hour Apart</HBG2.Enum.HBG2HealMessageMode.OneHourApart>
+  <HBG2.Enum.HBG2HealMessageMode.Always>Always</HBG2.Enum.HBG2HealMessageMode.Always>
   <HBG2.SettingCat.Buildmenu>Build menu</HBG2.SettingCat.Buildmenu>
   <HBG2.Setting.hbg2.buildMenuGroups>Group beds in the build menu</HBG2.Setting.hbg2.buildMenuGroups>
   <HBG2.Setting.hbg2.buildMenuGroups.Desc>Four build-menu buttons (Single, Double, Royal, Animal) instead of one button per bed; tier and material are picked in the menus that open.</HBG2.Setting.hbg2.buildMenuGroups.Desc>
