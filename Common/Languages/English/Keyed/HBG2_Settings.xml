@@ -13,6 +13,11 @@
   <HBG2.Setting.hbg2.showCheats.Desc>Shows the Cheats section with cheaper building, construction skill 1 and the Archotech miracle bed.</HBG2.Setting.hbg2.showCheats.Desc>
   <HBG2.Setting.hbg2.offStopsWorking>Switched-off sections also stop working</HBG2.Setting.hbg2.offStopsWorking>
   <HBG2.Setting.hbg2.offStopsWorking.Desc>Off: a switched-off section adds nothing new, but beds already built keep their colours, readout and miracle powers. On: those stop as well.</HBG2.Setting.hbg2.offStopsWorking.Desc>
+  <HBG2.SettingCat.Research>Research</HBG2.SettingCat.Research>
+  <HBG2.Setting.hbg2.researchMode>Research mode</HBG2.Setting.hbg2.researchMode>
+  <HBG2.Setting.hbg2.researchMode.Desc>Tech level (default): nothing of this mod needs research; whatever fits your colony's tech level can be built right away. Content above your colony's level (for example industrial things in a tribe) still needs the real project until you research up. Research: the vanilla research projects are needed, exactly as before. Independent of presets and difficulty.</HBG2.Setting.hbg2.researchMode.Desc>
+  <HBG2.Enum.KitResearchMode.TechLevel>Tech Level</HBG2.Enum.KitResearchMode.TechLevel>
+  <HBG2.Enum.KitResearchMode.Research>Research</HBG2.Enum.KitResearchMode.Research>
   <HBG2.SettingCat.Herbalbedstier1>Herbal beds (tier 1)</HBG2.SettingCat.Herbalbedstier1>
   <HBG2.Setting.hbg2.woundHerbal>Wound healing (herbal)</HBG2.Setting.hbg2.woundHerbal>
   <HBG2.Setting.hbg2.woundHerbal.Desc>How many times faster injuries heal in a herbal bed, before the bed quality factor.</HBG2.Setting.hbg2.woundHerbal.Desc>

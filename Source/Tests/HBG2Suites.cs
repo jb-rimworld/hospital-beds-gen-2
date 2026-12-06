@@ -591,6 +591,76 @@ namespace HospitalBedsGen2.Tests
         }
     }
 
+    // 15b (2.2.0): research is off by default: the 12 beds open with the colony's tech level, Research mode gives the vanilla gate back,
+    // no preset touches the mode, the vanilla project's note (group "research") is not disturbed by the gate (group "researchgate").
+    sealed class ResearchGateSuite : KitTestSuite
+    {
+        public override string Name => "hbg2.researchgate";
+        public override string Section => HBG2Settings.Beds;
+
+        static string Expected(ThingDef d)
+        {
+            string n = d.defName;
+            if (n.Contains("Herbal")) return "ComplexFurniture";
+            if (n.Contains("Robotic")) return "MicroelectronicsBasics";
+            if (n.Contains("Cyber") && !n.StartsWith("HBG2_Cheat")) return "Fabrication";
+            return null;
+        }
+
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            var keep = new T.Keep(HBG2Settings.ResearchMode, HBG2Settings.HideVanillaBed);
+            var beds = HBG2Core.BedDefs.Where(d => Expected(d) != null).ToList();
+            var cheat = HBG2Core.BedDefs.Where(d => Expected(d) == null).ToList();
+            try
+            {
+                t.Check(beds.Count == 12, "twelve gated beds (" + beds.Count + "), " + cheat.Count + " cheat beds without a gate");
+                t.Check(T.K.Info != null && T.K.Template.Get(HBG2Settings.ResearchMode) < 0.5f, "the research setting exists, default TechLevel");
+                T.K.Set(HBG2Settings.ResearchMode, (float)(int)KitResearchMode.TechLevel); KitResearch.Apply(T.K);
+                t.Check(KitResearch.ColonyLevel >= TechLevel.Industrial, "Industrial colony (" + KitResearch.ColonyLevel + ")");
+                t.Check(beds.All(d => d.researchPrerequisites.NullOrEmpty() && d.IsResearchFinished), "default: all 12 beds are open without research: " + string.Join(", ", beds.Where(d => !d.researchPrerequisites.NullOrEmpty()).Select(d => d.defName)));
+                t.Check(cheat.All(d => d.researchPrerequisites.NullOrEmpty()), "cheat beds never had a gate");
+                var vanilla = DefDatabase<ThingDef>.GetNamedSilentFail("HospitalBed");
+                t.Check(vanilla == null || !vanilla.researchPrerequisites.NullOrEmpty(), "the vanilla hospital bed is not ours and keeps its project");
+
+                // presets and difficulty do not move it
+                foreach (var id in new[] { "gentle", "strong", "standard" }) { T.K.ApplyPreset(id); KitResearch.Apply(T.K); }
+                t.Check(KitResearch.Mode(T.K) == KitResearchMode.TechLevel && beds.All(d => d.researchPrerequisites.NullOrEmpty()), "the three presets leave the research mode alone");
+                T.K.Set(HBG2Settings.ResearchMode, (float)(int)KitResearchMode.Research); KitResearch.Apply(T.K);
+                foreach (var id in new[] { "gentle", "strong", "standard" }) { T.K.ApplyPreset(id); KitResearch.Apply(T.K); }
+                t.Check(KitResearch.Mode(T.K) == KitResearchMode.Research, "and neither do they bring it back from Research mode");
+
+                // Research mode: the original prerequisites
+                var wrong = beds.Where(d => d.researchPrerequisites == null || d.researchPrerequisites.Count != 1 || d.researchPrerequisites[0].defName != Expected(d)).Select(d => d.defName).ToList();
+                t.Check(wrong.Count == 0, "Research mode: each bed has its vanilla project again (ComplexFurniture / MicroelectronicsBasics / Fabrication)" + (wrong.Count > 0 ? ": wrong " + string.Join(", ", wrong) : ""));
+                var unfinished = beds.Where(d => !d.IsResearchFinished).ToList();
+                t.Check(unfinished.Count > 0, "Research mode: beds whose project is unfinished are locked (" + unfinished.Count + " of 12)");
+                t.Check(cheat.All(d => d.researchPrerequisites.NullOrEmpty()), "Research mode: cheat beds still have none");
+
+                // the vanilla project's note belongs to another edit group and survives both modes
+                var proj = DefDatabase<ResearchProjectDef>.GetNamed("HospitalBed");
+                string note = "HBG2.ResearchNote".Translate().ToString();
+                T.Set(HBG2Settings.HideVanillaBed, true);
+                T.K.Set(HBG2Settings.ResearchMode, (float)(int)KitResearchMode.TechLevel); KitResearch.Apply(T.K);
+                t.Check(proj.description.EndsWith(note), "TechLevel: the note on the vanilla project is still there");
+                T.K.Set(HBG2Settings.ResearchMode, (float)(int)KitResearchMode.Research); KitResearch.Apply(T.K);
+                t.Check(proj.description.EndsWith(note) && beds.All(d => !d.researchPrerequisites.NullOrEmpty()), "Research: note still there, gate back");
+
+                // ten toggles end where they started
+                for (int i = 0; i < 10; i++) { T.K.Set(HBG2Settings.ResearchMode, (float)(int)(i % 2 == 0 ? KitResearchMode.TechLevel : KitResearchMode.Research)); KitResearch.Apply(T.K); }
+                t.Check(beds.All(d => !d.researchPrerequisites.NullOrEmpty()), "ten toggles later (ended in Research): gate intact");
+                T.K.Set(HBG2Settings.ResearchMode, (float)(int)KitResearchMode.TechLevel); KitResearch.Apply(T.K);
+                t.Check(beds.All(d => d.researchPrerequisites.NullOrEmpty()), "and open again in TechLevel");
+                // the bed is really buildable in the build menu logic: the vanilla check the designator uses
+                t.Check(beds.All(d => d.IsResearchFinished), "IsResearchFinished (the designator's test) is true for every bed");
+            }
+            finally { }
+            keep.Restore();
+            KitResearch.Apply(T.K);
+            yield return 1;
+        }
+    }
+
     // 16: a map without Gen 2 beds pays nothing; with one, the scan runs.
     sealed class PerfSuite : KitTestSuite
     {

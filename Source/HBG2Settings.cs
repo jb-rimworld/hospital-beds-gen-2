@@ -34,6 +34,8 @@ namespace HospitalBedsGen2
         public const string CostOneResource = "hbg2.costOneResource";
         public const string SkillToOne = "hbg2.skillToOne";
         public const string CheatBed = "hbg2.cheatBed";
+        // registered by KitResearch.Register (key = lower-case ShortId + ".researchMode"); here only so tests and code can name it
+        public const string ResearchMode = "hbg2.researchMode";
 
         public static string WoundKey(int i) => "hbg2.wound" + TierNames[i];
         public static string InfectionKey(int i) => "hbg2.infection" + TierNames[i];
@@ -95,6 +97,10 @@ namespace HospitalBedsGen2
             r.Bool(KitMod.Core, OffStopsWorking, false, "Switched-off sections also stop working",
                 "Off: a switched-off section adds nothing new, but beds already built keep their colours, readout and miracle powers. On: those stop as well.")
                 .InGroup("Options");
+
+            // Research: off by default (the beds need nothing that fits the colony's tech level); the player can switch the vanilla
+            // projects back on. Part of the framework (KitResearch, API level 5), independent of presets and difficulty. Only our beds.
+            KitResearch.Register(r, d => d is ThingDef td && HBG2Core.BedDefs.Contains(td));
 
             // ---- Healing ---------------------------------------------------------------------------------------------------------
             string[] groups = { "Herbal beds (tier 1)", "Robotic beds (tier 2)", "Cybernetic beds (tier 3)" };

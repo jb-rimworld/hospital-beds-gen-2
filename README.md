@@ -1,7 +1,7 @@
 # Hospital Beds Gen 2 — dev notes
 
 Source: https://github.com/jb-rimworld/hospital-beds-gen-2 (MIT, see `LICENSE`). Steam Workshop: 3819558164. Needs Harmony and
-JB Framework 1.2 or later (API level 3, `KitHealth`) on RimWorld 1.7 and 1.6 (1.6: the same source built against Krafs.Rimworld.Ref 1.6.4871, compile-only, best effort).
+JB Framework 1.4 or later (API level 5: `KitHealth`, `KitResearch`) on RimWorld 1.7 and 1.6 (1.6: the same source built against Krafs.Rimworld.Ref 1.6.4871, compile-only, best effort).
 When JB Framework is missing, the game offers to install it: without the framework only a tiny guard assembly loads (`Guard/`,
 `LoadFolders.xml` gates every other folder on `juliusberger.jbframework`), and one window at the main menu offers the install and a restart.
 
@@ -20,7 +20,10 @@ healing is **guaranteed by code** instead of being a stat other mods dilute.
 Each bed carries `HBG2BedExtension { tier, form, isCheatBed }`. Settings are keyed by **tier**
 (1/2/3/cheat); double & royal share their tier's factors (only size/cost/comfort differ).
 
-**Research / availability:** beds gate directly on **vanilla** research — Herbal = `ComplexFurniture`,
+**Research / availability (2.2.0):** since 2.2.0 the default is *no research*: `KitResearch.Register` (framework API level 5,
+setting `hbg2.researchMode`: Tech level / Research, on the General page, no preset touches it) removes the prerequisites of our 12 beds
+when they fit the colony's tech level (`KitDefEdits` group `researchgate`; the description-note group `research` is separate). Research
+mode restores the original gate on **vanilla** research — Herbal = `ComplexFurniture`,
 Robotic = `MicroelectronicsBasics`, Cyber = `Fabrication` (set on the tier-base abstracts + the animal beds);
 the cheat beds have no research (available as soon as enabled). The old per-mod research projects
 (`HBG2_HerbalBeds/RoboticBeds/CyberBeds`, the "Fast Regen" tree) were removed. The vanilla `HospitalBed` is

@@ -2,8 +2,8 @@
   <PropertyGroup>
     <AssemblyName>HospitalBedsGen2</AssemblyName>
     <RootNamespace>HospitalBedsGen2</RootNamespace>
-    <!-- KitHealth (the shared healing classifier) is JB Framework API level 3 -->
-    <JBMinApiLevel>3</JBMinApiLevel>
+    <!-- KitHealth (the shared healing classifier) is JB Framework API level 3; KitResearch (research off by default) is level 5 -->
+    <JBMinApiLevel>5</JBMinApiLevel>
     <!-- the missing-framework guard (JBFramework build/JBGuard.props; LoadFolders.xml loads it only without the framework):
          "... and a colony saved now would lose its Gen 2 hospital beds." -->
     <JBGuard>true</JBGuard>

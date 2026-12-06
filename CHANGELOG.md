@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 (2026-12-06)
+- No research needed any more, by default. Every Gen 2 bed (Herbal, Robotic, Cybernetic, single, double, royal and animal) can be built as soon as it fits your colony's tech level: an industrial colony builds all of them from day one, independent of difficulty and presets. A tribe still needs the real project for what is above its level, until it researches up.
+- New setting "Research" on the General page: set it to "Research" to get the vanilla projects back (Complex Furniture, Microelectronics, Fabrication), exactly as before 2.2.0. Switching is instant and safe in a running colony.
+- Existing saves get the new default too: beds that were still locked in a running colony open up. Nothing built is lost or changed.
+- Needs JB Framework 1.4 or later (Steam updates it with this mod).
+
 ## 2.1.1 (2026-11-30)
 - Hospital Beds Gen 2 no longer floods the message line when a bed cures scars. New setting "Heal messages": Never, one summary per colonist and hour (default, e.g. "Healed on Bob: cut x7, bite x3"), or one message per scar like before.
 

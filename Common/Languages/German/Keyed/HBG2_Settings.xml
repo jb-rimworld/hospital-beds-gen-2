@@ -13,6 +13,11 @@
   <HBG2.Setting.hbg2.showCheats.Desc>Zeigt den Bereich Cheats mit billigerem Bauen, Bauskill 1 und dem Archotech-Wunderbett.</HBG2.Setting.hbg2.showCheats.Desc>
   <HBG2.Setting.hbg2.offStopsWorking>Abgeschaltete Bereiche hören ganz auf</HBG2.Setting.hbg2.offStopsWorking>
   <HBG2.Setting.hbg2.offStopsWorking.Desc>Aus: Ein abgeschalteter Bereich fügt nichts Neues hinzu, gebaute Betten behalten aber Farben, Anzeige und Wunderkräfte. An: Auch das endet.</HBG2.Setting.hbg2.offStopsWorking.Desc>
+  <HBG2.SettingCat.Research>Forschung</HBG2.SettingCat.Research>
+  <HBG2.Setting.hbg2.researchMode>Forschungsmodus</HBG2.Setting.hbg2.researchMode>
+  <HBG2.Setting.hbg2.researchMode.Desc>Technologiestufe (Standard): Nichts aus dieser Mod braucht Forschung; alles, was zur Technologiestufe deiner Kolonie passt, ist sofort baubar. Was darüber liegt (z. B. Industrielles bei einem Stamm), braucht weiter das echte Projekt, bis ihr aufsteigt. Forschung: Die Vanilla-Forschungsprojekte sind nötig, genau wie früher. Unabhängig von Voreinstellungen und Schwierigkeit.</HBG2.Setting.hbg2.researchMode.Desc>
+  <HBG2.Enum.KitResearchMode.TechLevel>Technologiestufe</HBG2.Enum.KitResearchMode.TechLevel>
+  <HBG2.Enum.KitResearchMode.Research>Forschung</HBG2.Enum.KitResearchMode.Research>
   <HBG2.SettingCat.Herbalbedstier1>Kräuterbetten (Stufe 1)</HBG2.SettingCat.Herbalbedstier1>
   <HBG2.Setting.hbg2.woundHerbal>Wundheilung (Kräuter)</HBG2.Setting.hbg2.woundHerbal>
   <HBG2.Setting.hbg2.woundHerbal.Desc>Wie viel schneller Verletzungen in einem Kräuterbett heilen, vor dem Qualitätsfaktor des Betts.</HBG2.Setting.hbg2.woundHerbal.Desc>

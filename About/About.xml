@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>Hospital Beds Gen 2 – Fast Regen Medical Beds</name>
-  <modVersion>2.1.1</modVersion>
+  <modVersion>2.2.0</modVersion>
   <author>juliusberger00</author>
   <packageId>juliusberger.hospitalbedsgen2</packageId>
   <supportedVersions>
@@ -46,13 +46,13 @@ Built on Fast Regen by DaLLaN. Thank you.
 - Bed quality scales healing; the info card shows it.
 - New single and double beds start as ward beds.
 - Injuries and illness heal faster, gut worms and parasites are cured; drugs, poisoning, anaesthesia and lactation keep vanilla speed.
-- Vanilla research; vanilla hospital bed hidden (switchable).
+- No research by default (setting "Research" brings it back). Vanilla hospital bed hidden (switchable).
 
 == SETTINGS ==
 Search, presets, every factor per tier. Cheats hidden until asked.
 
 == COMPATIBILITY ==
-- Needs Harmony and JB Framework 1.2+. If missing, the game offers to install it.
+- Needs Harmony and JB Framework 1.4+. If missing, the game offers to install it.
 - Royalty, VFE Empire: royal beds count. Ideology: sleep accelerator. Biotech: birth ritual bonus.
 - Works with RimWard, More Injuries, Luci Heals More, Luciferium Overhaul, Quality Factors (optional).
 - Safe to add mid-game. Before removing: Mod settings, Beds, "Prepare for removal" (beds out, materials back), save: no errors. Unprepared: red load errors per bed, the colony plays on.
