@@ -108,7 +108,7 @@ namespace HospitalBedsGen2.Tests
 
             // ---- the info card of a bed (bigger UI scale: the stat table is small)
             Find.Selector.ClearSelection();
-            using (t.ScreenHeight(720))
+            using (t.ScreenHeight(1080))
             {
                 var card = new Dialog_InfoCard(beds[2]);
                 Find.WindowStack.Add(card); t.KeepOpen(card);
@@ -118,7 +118,7 @@ namespace HospitalBedsGen2.Tests
             foreach (int y in Sh.Wait(3)) yield return y;
 
             // ---- the architect menu: Furniture, the Gen 2 group open
-            using (t.ScreenHeight(600))
+            using (t.ScreenHeight(900))
             {
             Cam.Set(room.CenterCell, 4.2f, 0f, 1.2f);
             Find.MainTabsRoot.SetCurrentTab(MainButtonDefOf.Architect, false);
